@@ -1338,6 +1338,118 @@ button,select,[role="button"],[role="option"]{-webkit-tap-highlight-color:transp
 @media (max-width:640px){.mf-grid{padding:14px 16px 4px;gap:10px}.mf-t{padding:12px}.mf-v{font-size:20px}.mf-m{display:none}
   .mv-body{padding:16px}.mv-plot{min-height:250px;padding-left:40px}.mv-area,.mv-grid{left:40px}.mv-y{width:34px}.mv-b span{font-size:11px}
   .mv-side{grid-template-columns:1fr}.mf-hint{padding:6px 16px 14px}.c2-h{flex-wrap:wrap}}
+/* ===== v12 · densidade compacta: escala menor, menos texto, proporções equilibradas ===== */
+:root[data-theme="light"]{--r:12px;--gut:clamp(14px,2.2vw,28px)}
+body{font-size:13.5px;
+  background:linear-gradient(180deg,#132a4c 0,#1a3663 150px,#e9edf3 150px) 0 0/100% 100% no-repeat,#eceff5!important}
+.main-col .wrap{max-width:1360px;padding:20px var(--gut) 40px;gap:16px}
+.tb-in{max-width:1360px;min-height:58px;padding:9px var(--gut)}
+.tb h1{gap:11px;font-size:16px!important}
+.tb h1::before{width:30px;height:30px;border-radius:9px;background-size:16px}
+.tb-mes{height:22px;font-size:11px!important}
+.tb-sel{height:36px!important;min-width:200px;border-radius:9px!important}
+.tb-sel select{font-size:12.5px!important}
+.tb-sel.tb-sel-reg{min-width:170px}
+/* títulos de seção */
+.sec-h{margin:10px 0 -4px!important;gap:10px!important;font-size:15px!important}
+.sec-h i{width:24px!important;height:24px!important;border-radius:7px!important;box-shadow:none!important}
+.sec-h svg{width:13px!important;height:13px!important}
+.sec-h small{display:none!important}
+/* cartões do topo */
+.cobk{gap:12px!important}
+.cobk-c{grid-template-rows:auto auto auto;min-height:0!important;padding:14px 16px!important;column-gap:10px;border-radius:var(--r)!important}
+.cobk-c::before{left:16px!important;right:16px;height:2px!important}
+.cobk-c::after{display:none}
+.cobk-ico{width:28px!important;height:28px!important;border-radius:8px!important}
+.cobk-ico svg{width:15px!important;height:15px!important}
+.cobk-l{font-size:10.5px!important;letter-spacing:.08em!important}
+.cobk-v{margin-top:10px!important;font-size:28px!important}
+.cobk-s{align-self:start!important;margin-top:4px!important;padding-top:0!important;border-top:0!important;font-size:12px!important}
+.cobk-reg{align-self:start!important;display:flex!important;flex-wrap:wrap;gap:2px 14px!important;margin:4px 0 0!important;padding:0!important;border:0!important}
+.cobk-reg li{display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:1px 0!important;font-size:12px!important;background:none!important}
+.cobk-reg li span::before{width:5px;height:5px}
+.cobk-reg b{font-size:12px!important}
+.cobk-reg i{display:none}
+/* mapa e lista */
+.main{gap:12px!important;grid-template-columns:minmax(0,1fr) 300px}
+.mapcard{height:clamp(420px,58vh,540px)}
+.side{max-height:clamp(420px,58vh,540px)}
+.ov-top{top:10px;left:10px;right:10px}
+.seg{padding:3px!important;border-radius:10px!important}
+.seg button{height:26px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:7px!important}
+.legend{left:10px;bottom:28px;padding:10px 12px!important;width:220px;gap:6px}
+.side header{padding:12px 16px 10px!important}
+.side h2{font-size:13.5px!important}
+.rank{padding:4px 6px 8px!important}
+.rank li{padding:7px 10px!important;gap:5px 10px!important;border-radius:8px!important}
+.rank .nm{font-size:12.5px!important}
+.rank .ct{font-size:12px!important}
+.gbar{height:3px!important}
+/* equipamentos em campo */
+.kg.eq .kpi,.kg.eq .kpi.half{padding:14px 18px!important}
+.kg.eq .kpi.big{padding:18px 22px!important}
+.kpi .v{font-size:21px!important}
+.kpi.big .v{font-size:34px!important}
+.kpi .l{margin-top:6px!important;font-size:10.5px!important}
+.kpi.big .l{font-size:11px!important}
+.kpi .ico{top:13px!important;right:14px!important;width:26px!important;height:26px!important;border-radius:7px!important}
+.kpi .ico svg{width:14px!important;height:14px!important}
+.kpi .bar{height:4px!important;margin-top:10px!important}
+.kpi .s{margin-top:5px!important;font-size:11.5px!important}
+.kpi .split{height:6px!important;margin-top:14px!important}
+.kpi .leg{margin-top:8px!important;font-size:11.5px!important}
+/* cabeçalhos de cartão */
+.c2-h{padding:12px 18px!important;min-height:0}
+.c2-t b,.ma-h .c2-t b{font-size:14.5px!important}
+.ma-reg{height:20px;padding:0 8px!important;font-size:10.5px!important}
+.ma-sec{gap:12px!important}
+/* RM × DM × aplicados */
+.mv-body{grid-template-columns:minmax(0,1fr) 200px;gap:20px;padding:22px 18px 16px}
+.mv-plot{min-height:230px;padding-left:44px}
+.mv-y,.mv-y{width:38px}.mv-area,.mv-grid{left:44px}
+.mv-y{bottom:26px}.mv-grid{bottom:26px}
+.mv-x{height:26px;font-size:10.5px}
+.mv-b{max-width:54px;border-radius:6px 6px 2px 2px}
+.mv-b span{font-size:12px}
+.mv-leg{font-size:11.5px;gap:4px 14px}
+.mv-side{gap:8px;padding-left:18px}
+.mv-k{padding:9px 12px 9px 15px;border-radius:10px;gap:2px}
+.mv-k::before{top:9px;bottom:9px;width:3px}
+.mv-k span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:10.5px}
+.mv-k span em{font:500 10.5px var(--f-body);font-style:normal;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.mv-k b{font-size:20px}
+/* filtro de material: cartões compactos */
+.mf .c2-h{border-bottom:0!important;padding-bottom:4px!important}
+.mf-acts button{height:28px;padding:0 10px;font-size:11.5px;border-radius:8px}
+.mf-grid{gap:10px;padding:8px 18px 16px!important}
+.mf-t{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k cta" "r v";align-items:center;gap:6px 10px;padding:11px 14px;border-radius:10px}
+.mf-t:hover{transform:none}
+.mf-k{grid-area:k;height:19px;padding:0 7px;font-size:9.5px;border-radius:5px}
+.mf-r{grid-area:r;font-size:13.5px}
+.mf-v{grid-area:v;font-size:19px;justify-self:end}
+.mf-cta{grid-area:cta;justify-self:end;margin:0;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 10%,#fff)}
+.mf-cta svg{width:13px;height:13px}
+/* gráficos de material */
+.ma-body{padding:14px 18px 16px!important;gap:18px!important;grid-template-columns:minmax(0,1fr) 160px!important}
+.ma-plot{height:270px}
+.ma-tot{font-size:13px!important}
+.ma-lb{font-size:10px!important;padding:2px 5px!important}
+.ma-leg{padding-left:12px!important}
+.ma-leg button{padding:4px 6px!important;font-size:11px!important}
+.ma-leg-h{padding-bottom:4px!important}
+.sh-anc{margin:0 0 -16px!important}
+.cobk-reg{gap:2px 10px!important}.cobk-reg li{font-size:11.5px!important}.cobk-reg b{font-size:11.5px!important}
+@media (max-width:1200px){.mf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.mv-body{grid-template-columns:1fr}.mv-side{padding-left:0;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1020px){.main{grid-template-columns:1fr}.side{max-height:380px}}
+@media (max-width:760px){
+  body{background:linear-gradient(180deg,#132a4c 0,#1a3663 210px,#e9edf3 210px) 0 0/100% 100% no-repeat,#eceff5!important}
+  .main-col .wrap{padding-top:14px;gap:14px}
+  .cobk-v{font-size:24px!important}.mapcard{height:420px}
+  .ma-plot{height:240px}.mv-plot{min-height:210px}
+}
+@media (max-width:560px){.cobk{gap:8px!important}.cobk-c{padding:12px!important}.cobk-v{font-size:22px!important;margin-top:8px!important}
+  .mf-grid{padding:6px 14px 14px!important;gap:8px}.mf-v{font-size:16px}.mv-side{grid-template-columns:1fr 1fr 1fr;gap:6px}.mv-k{padding:8px 8px 8px 11px}.mv-k b{font-size:16px}.mv-k span em{display:none}}
 </style>
 </head>
 <body>
@@ -1915,7 +2027,7 @@ const MAT_REG = {ne: {t: "Nordeste", dados: MAT_APL, tipo: "aplicado"}, ss: {t: 
 
 const MatApl = {
   template: `<section class="card2 ma" :aria-label="nomeSec + ' · ' + titulo">
-      <header class="c2-h ma-h"><div class="c2-t"><b>{{ nomeSec }} <span class="ma-reg">{{ titulo }}</span></b><small>Jul · Ago · Set 2026</small></div></header>
+      <header class="c2-h ma-h"><div class="c2-t"><b>{{ nomeSec }} <span class="ma-reg">{{ titulo }}</span></b></div></header>
       <div class="ma-body">
         <div class="ma-wrap">
         <div class="ma-plot">
@@ -2738,9 +2850,9 @@ const TopBar = {
 
 /* ===== Seção 03: RM × DM × aplicados (set) e filtro dos gráficos de material ===== */
 const MV_SER = [
-  {k: "rm", t: "RM", d: "requisições (entregas ao técnico)", c: "#16365f"},
-  {k: "dm", t: "DM", d: "devoluções do técnico", c: "#0f766e"},
-  {k: "ap", t: "Aplicados", d: "equipamentos instalados em cliente", c: "#4a7fc1"},
+  {k: "rm", t: "RM", d: "requisições (entregas ao técnico)", u: "documentos", c: "#16365f"},
+  {k: "dm", t: "DM", d: "devoluções do técnico", u: "documentos", c: "#0f766e"},
+  {k: "ap", t: "Aplicados", d: "equipamentos instalados em cliente", u: "equipamentos", c: "#4a7fc1"},
 ];
 const niceTicks = max => { const raw = Math.max(1, max) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].find(m => m * mag >= raw) * mag, top = step * Math.ceil(max / step);
@@ -2748,7 +2860,7 @@ const niceTicks = max => { const raw = Math.max(1, max) / 4, mag = Math.pow(10, 
   return {top, ticks: out}; };
 const MovChart = {
   template: `<section class="card2 mv" aria-label="Requisições, devoluções e aplicados">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ periodo }} · por região</span><b>Requisições (RM), devoluções (DM) e aplicados</b></div>
+      <header class="c2-h"><div class="c2-t"><b>RM, DM e aplicados <span class="ma-reg">{{ periodo }}</span></b></div>
         <div class="mv-leg"><span v-for="s in series" :key="s.k" :style="{'--lc': s.c}">{{ s.t }}</span></div></header>
       <div v-if="grupos.length" class="mv-body">
         <div class="mv-plot" role="img" :aria-label="aria">
@@ -2766,9 +2878,7 @@ const MovChart = {
         </div>
         <div class="mv-side">
           <div v-for="s in series" :key="s.k" class="mv-k" :style="{'--c': s.c}">
-            <span>{{ s.t }}</span><b>{{ nf0.format(tot[s.k]) }}</b><small>{{ s.d }}</small></div>
-          <p class="mv-note">RM e DM contam <b>documentos</b>; aplicados contam <b>equipamentos</b> (só com N° de série).
-            <template v-if="grupos.length > 1">Norte sem dados de movimentação neste período.</template></p>
+            <span :title="s.d">{{ s.t }}<em>{{ s.u }}</em></span><b>{{ nf0.format(tot[s.k]) }}</b></div>
         </div>
       </div>
       <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Os relatórios de movimentação (RM/DM) e de aplicados ainda não trazem a região Norte.</span></div>
@@ -2792,21 +2902,19 @@ const MAT_ORD = ["ne", "ss", "neRet", "ssRet"];
 const MatSec = {
   components: {MatApl, SafeBlock},
   template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">Jul · Ago · Set 2026</span><b>Material aplicado e retirado por tecnologia</b></div>
+      <header class="c2-h"><div class="c2-t"><b>Material aplicado e retirado</b></div>
         <div class="mf-acts" v-if="opts.length">
           <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
           <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
       <div v-if="opts.length" class="mf-grid">
-        <button v-for="o in opts" :key="o.k" type="button" class="mf-t" :class="{on: sel.includes(o.k), ret: o.ret}" :aria-pressed="sel.includes(o.k) ? 'true' : 'false'" @click="tog(o.k)">
+        <button v-for="o in opts" :key="o.k" type="button" class="mf-t" :class="{on: sel.includes(o.k), ret: o.ret}" :aria-pressed="sel.includes(o.k) ? 'true' : 'false'" :title="(sel.includes(o.k) ? 'Ocultar' : 'Ver') + ' gráfico · ' + o.meses.map(m => m.t.slice(0, 3) + ' ' + nf0.format(m.q)).join(' · ')" @click="tog(o.k)">
           <span class="mf-k"><i></i>{{ o.tipo }}</span>
           <b class="mf-r">{{ o.reg }}</b>
-          <span class="mf-v">{{ nf0.format(o.tot) }} <small>no trimestre</small></span>
-          <span class="mf-m"><em v-for="m in o.meses" :key="m.t">{{ m.t.slice(0, 3) }} <b>{{ nf0.format(m.q) }}</b></em></span>
-          <span class="mf-cta">{{ sel.includes(o.k) ? "Ocultar gráfico" : "Ver gráfico" }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+          <span class="mf-v">{{ nf0.format(o.tot) }}</span>
+          <span class="mf-cta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
       </div>
       <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Ainda não há dados de material aplicado ou retirado para a região Norte.</span></div>
-      <p v-if="opts.length && !sel.length" class="mf-hint">Clique em um cartão para abrir o gráfico.</p>
     </section>
     <safe-block v-for="r in vis" :key="r" nome="o material"><mat-apl :reg="r"></mat-apl></safe-block>`,
   setup() {
@@ -2832,15 +2940,15 @@ createApp({
         <main class="wrap">
           <safe-block nome="os indicadores do topo"><cob-stats id="sec-cob"></cob-stats></safe-block>
           <sim-bar></sim-bar>
-          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>Cobertura por cidades<small>mapa e almoxarifados</small></h2>
+          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>Cobertura por cidades</h2>
           <safe-block nome="o mapa"><section class="main"><map-panel></map-panel><side-panel></side-panel></section></safe-block>
           <div id="sec-eq" class="sh-anc" aria-hidden="true"></div>
-          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Equipamentos em campo<small>clique em um indicador para detalhar</small></h2>
+          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Equipamentos em campo</h2>
           <safe-block nome="os equipamentos em campo"><kpi-strip></kpi-strip>
             <apl-cat v-if="verApl"></apl-cat>
             <test-cat v-if="verTest"></test-cat></safe-block>
           <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
-          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material<small>RM, DM, aplicados e retirados</small></h2>
+          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material</h2>
           <div class="ma-sec">
             <safe-block nome="o gráfico de RM, DM e aplicados"><mov-chart></mov-chart></safe-block>
             <safe-block nome="o filtro de material"><mat-sec></mat-sec></safe-block>
