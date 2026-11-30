@@ -2338,13 +2338,6 @@ const MapPanel = {
         <span>Este visualizador bloqueia o processamento do mapa em segundo plano. Abra o arquivo HTML direto no navegador (duplo clique) ou o link publicado. O restante do painel funciona normalmente.</span></div>
       <div v-if="offline" class="ov notice" role="status">O mapa de ruas não carregou nesta visualização (sem acesso ao servidor de mapas). Exibindo os limites estaduais do IBGE; abra o arquivo HTML no navegador para ver o mapa completo.</div>
       <div v-if="sim.on" class="ov simhint">Arraste as sedes para simular</div>
-      <div class="ov legend">
-        <div class="t"><span>Concentração de cidades atendidas</span>
-          <span class="mini-seg" role="group" aria-label="Peso do calor"><button type="button" :class="{on: weight === 'cidades'}" @click="setWeight('cidades')">cidades</button><button type="button" :class="{on: weight === 'populacao'}" @click="setWeight('populacao')" :disabled="!enr">população</button></span></div>
-        <div><div class="ramp"></div><div class="scale"><span>baixa</span><span>alta</span></div></div>
-        <div class="rad"><label for="rk">Raio</label><input id="rk" type="range" min="10" max="80" step="2" v-model.number="radius"><span class="mono">{{ radius }} km</span></div>
-        <div class="syms hide-m"><span><i class="i-city"></i>Cidade</span><span><i class="i-hub"></i>Almox.</span><span><i class="i-aprox"></i>Aprox.</span></div>
-      </div>
     </div>`,
   setup() {
     const el = ref(null), offline = ref(false);
