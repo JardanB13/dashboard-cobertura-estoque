@@ -1282,6 +1282,62 @@ button,select,[role="button"],[role="option"]{-webkit-tap-highlight-color:transp
   .cobk-v{font-size:28px!important;margin-top:14px!important}
   .cobk-s{font-size:11.5px!important;margin-top:10px!important;padding-top:9px}
 }
+/* ===== v11 · RM × DM × aplicados + filtro de material ===== */
+.c2-h .c2-k{display:block;margin-bottom:5px}
+.mv-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:600 12px var(--f-body);color:var(--ink-2)}
+.mv-leg span{display:inline-flex;align-items:center;gap:7px}
+.mv-leg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lc)}
+.mv-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;padding:30px 24px 22px}
+.mv-plot{position:relative;min-height:330px;padding-left:52px}
+.mv-y{position:absolute;left:0;top:0;bottom:30px;width:44px}
+.mv-y span{position:absolute;right:0;transform:translateY(50%);font:500 10.5px var(--f-mono);color:#98a2b3;white-space:nowrap}
+.mv-area{position:absolute;left:52px;right:0;top:0;bottom:0;display:flex;gap:6%;padding:0 3%}
+.mv-grid{position:absolute;left:52px;right:0;top:0;bottom:30px;pointer-events:none}
+.mv-grid i{position:absolute;left:0;right:0;height:1px;background:var(--line-soft);transform:translateY(50%)}
+.mv-g{position:relative;flex:1;display:flex;flex-direction:column;min-width:0}
+.mv-bars{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:10%;padding:0 6%}
+.mv-b{position:relative;flex:1;max-width:76px;min-height:3px;border-radius:8px 8px 3px 3px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));transform-origin:bottom;animation:maGrow .6s cubic-bezier(.2,.7,.2,1) both;transition:filter .15s}
+.mv-b:hover{filter:brightness(1.1) saturate(1.1)}
+.mv-b span{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);font:800 13px/1 var(--num);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.mv-x{height:30px;display:grid;place-items:center;font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border-top:1px solid var(--line)}
+.mv-side{display:grid;gap:10px;align-content:start;border-left:1px solid var(--line-soft);padding-left:24px}
+.mv-k{position:relative;display:grid;gap:3px;padding:12px 14px 12px 18px;border-radius:12px;background:#f7f9fc}
+.mv-k::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
+.mv-k span{font:700 11px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.mv-k b{font:800 26px/1.05 var(--num);letter-spacing:-.03em;color:var(--navy)}
+.mv-k small{font-size:12px;color:var(--ink-3)}
+.mv-note{margin:2px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink-3)}
+.mv-note b{color:var(--ink-2)}
+
+.mf-acts{display:flex;gap:8px}
+.mf-acts button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:600 12px var(--f-body);color:var(--ink-2);cursor:pointer;transition:border-color .15s,color .15s}
+.mf-acts button:hover{border-color:#2563eb;color:#1d4ed8}
+.mf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 24px 6px}
+.mf-t{--k:#4a7fc1;position:relative;display:grid;gap:6px;justify-items:start;text-align:left;padding:16px 16px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,transform .15s,background .15s;font:inherit;color:inherit}
+.mf-t.ret{--k:#b45309}
+.mf-t:hover{border-color:color-mix(in srgb,var(--k) 45%,var(--line));transform:translateY(-1px);box-shadow:0 10px 22px -16px rgba(16,24,40,.35)}
+.mf-t.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 6%,#fff);box-shadow:inset 0 0 0 1px var(--k)}
+.mf-k{display:inline-flex;align-items:center;gap:7px;height:22px;padding:0 9px;border-radius:6px;background:color-mix(in srgb,var(--k) 12%,#fff);
+  font:700 10.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 80%,#000)}
+.mf-k i{width:7px;height:7px;border-radius:2px;background:var(--k)}
+.mf-r{font:800 15px/1.2 var(--f-display);letter-spacing:-.015em;color:var(--ink)}
+.mf-v{font:800 24px/1 var(--num);letter-spacing:-.03em;color:var(--navy)}
+.mf-v small{font:500 11.5px var(--f-body);letter-spacing:0;color:var(--ink-3)}
+.mf-m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-3)}
+.mf-m em{font-style:normal}.mf-m b{font:600 11.5px var(--f-mono);color:var(--ink-2)}
+.mf-cta{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font:700 12px var(--f-body);color:color-mix(in srgb,var(--k) 85%,#000)}
+.mf-cta svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.mf-t.on .mf-cta svg{transform:rotate(180deg)}
+.mf-hint{margin:0;padding:6px 24px 18px;font-size:12px;color:var(--ink-3)}
+.mf .mf-grid+.mf-hint{padding-top:8px}
+.mf>.mf-grid:last-child{padding-bottom:20px}
+.ma-sec .ma{animation:v9rise .4s cubic-bezier(.2,.7,.2,1) both}
+@media (max-width:1100px){.mf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mv-body{grid-template-columns:1fr}.mv-side{border-left:0;padding-left:0;grid-template-columns:repeat(3,minmax(0,1fr))}.mv-note{grid-column:1/-1}}
+@media (max-width:640px){.mf-grid{padding:14px 16px 4px;gap:10px}.mf-t{padding:12px}.mf-v{font-size:20px}.mf-m{display:none}
+  .mv-body{padding:16px}.mv-plot{min-height:250px;padding-left:40px}.mv-area,.mv-grid{left:40px}.mv-y{width:34px}.mv-b span{font-size:11px}
+  .mv-side{grid-template-columns:1fr}.mf-hint{padding:6px 16px 14px}.c2-h{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -2614,7 +2670,7 @@ const CobStats = {
 };
 
 /* Shell: navegação lateral (região + seções) e barra superior fixa */
-const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Material aplicado"}];
+const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Movimentação e material"}];
 const MES_TXT = MES_EXT[String(EQ.meta.periodo || "").slice(0, 3)] || String(EQ.meta.periodo || "");
 const ANO_TXT = (String(EQ.meta.periodo || "").split("/")[1]) || "";
 const aplReg = k => { const e = eqSum(BASE_ROWS.filter(r => !k || REG(r.h) === k)), fo = k ? (EQ.meta.foraReg || {})[k] || {} : EQ.meta.fora || {};
@@ -2680,9 +2736,96 @@ const TopBar = {
   },
 };
 
+/* ===== Seção 03: RM × DM × aplicados (set) e filtro dos gráficos de material ===== */
+const MV_SER = [
+  {k: "rm", t: "RM", d: "requisições (entregas ao técnico)", c: "#16365f"},
+  {k: "dm", t: "DM", d: "devoluções do técnico", c: "#0f766e"},
+  {k: "ap", t: "Aplicados", d: "equipamentos instalados em cliente", c: "#4a7fc1"},
+];
+const niceTicks = max => { const raw = Math.max(1, max) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].find(m => m * mag >= raw) * mag, top = step * Math.ceil(max / step);
+  const out = []; for (let v = 0; v <= top + 1e-9; v += step) out.push({v, p: v / top * 100, l: v >= 1000 ? `${(v / 1000).toLocaleString("pt-BR")} mil` : nf0.format(v)});
+  return {top, ticks: out}; };
+const MovChart = {
+  template: `<section class="card2 mv" aria-label="Requisições, devoluções e aplicados">
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ periodo }} · por região</span><b>Requisições (RM), devoluções (DM) e aplicados</b></div>
+        <div class="mv-leg"><span v-for="s in series" :key="s.k" :style="{'--lc': s.c}">{{ s.t }}</span></div></header>
+      <div v-if="grupos.length" class="mv-body">
+        <div class="mv-plot" role="img" :aria-label="aria">
+          <div class="mv-y" aria-hidden="true"><span v-for="t in esc.ticks" :key="t.v" :style="{bottom: t.p + '%'}">{{ t.l }}</span></div>
+          <div class="mv-grid" aria-hidden="true"><i v-for="t in esc.ticks" :key="'g' + t.v" :style="{bottom: t.p + '%'}"></i></div>
+          <div class="mv-area">
+            <div v-for="g in grupos" :key="g.k" class="mv-g">
+              <div class="mv-bars">
+                <div v-for="(s, i) in series" :key="s.k" class="mv-b" :style="{'--c': s.c, height: (g[s.k] / esc.top * 100) + '%', animationDelay: i * 80 + 'ms'}"
+                  :title="s.t + ' · ' + g.t + ': ' + nf0.format(g[s.k])"><span>{{ nf0.format(g[s.k]) }}</span></div>
+              </div>
+              <div class="mv-x">{{ g.t }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="mv-side">
+          <div v-for="s in series" :key="s.k" class="mv-k" :style="{'--c': s.c}">
+            <span>{{ s.t }}</span><b>{{ nf0.format(tot[s.k]) }}</b><small>{{ s.d }}</small></div>
+          <p class="mv-note">RM e DM contam <b>documentos</b>; aplicados contam <b>equipamentos</b> (só com N° de série).
+            <template v-if="grupos.length > 1">Norte sem dados de movimentação neste período.</template></p>
+        </div>
+      </div>
+      <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Os relatórios de movimentação (RM/DM) e de aplicados ainda não trazem a região Norte.</span></div>
+    </section>`,
+  setup() {
+    const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
+    const docs = (CONV && CONV.docs) || {};
+    const grupos = computed(() => ["ne", "ss"].filter(k => !r.value || r.value === k)
+      .map(k => ({k, t: REG_T[k], rm: (docs[k] || {}).RM || 0, dm: (docs[k] || {}).DM || 0, ap: aplReg(k)}))
+      .filter(g => g.rm + g.dm + g.ap > 0));
+    const tot = computed(() => Object.fromEntries(MV_SER.map(s => [s.k, sum(grupos.value.map(g => g[s.k]))])));
+    const esc = computed(() => niceTicks(Math.max(0, ...grupos.value.flatMap(g => MV_SER.map(s => g[s.k])))));
+    const p = String(CONV?.meta?.periodo || EQ.meta.periodo || "");
+    const periodo = (MES_EXT[p.slice(0, 3)] || p) + (p.includes("/") ? " " + p.split("/")[1] : "");
+    const aria = computed(() => grupos.value.map(g => `${g.t}: RM ${g.rm}, DM ${g.dm}, aplicados ${g.ap}`).join("; "));
+    return {series: MV_SER, grupos, tot, esc, periodo, aria, nf0};
+  },
+};
+
+const MAT_ORD = ["ne", "ss", "neRet", "ssRet"];
+const MatSec = {
+  components: {MatApl, SafeBlock},
+  template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">Jul · Ago · Set 2026</span><b>Material aplicado e retirado por tecnologia</b></div>
+        <div class="mf-acts" v-if="opts.length">
+          <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
+          <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
+      <div v-if="opts.length" class="mf-grid">
+        <button v-for="o in opts" :key="o.k" type="button" class="mf-t" :class="{on: sel.includes(o.k), ret: o.ret}" :aria-pressed="sel.includes(o.k) ? 'true' : 'false'" @click="tog(o.k)">
+          <span class="mf-k"><i></i>{{ o.tipo }}</span>
+          <b class="mf-r">{{ o.reg }}</b>
+          <span class="mf-v">{{ nf0.format(o.tot) }} <small>no trimestre</small></span>
+          <span class="mf-m"><em v-for="m in o.meses" :key="m.t">{{ m.t.slice(0, 3) }} <b>{{ nf0.format(m.q) }}</b></em></span>
+          <span class="mf-cta">{{ sel.includes(o.k) ? "Ocultar gráfico" : "Ver gráfico" }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Ainda não há dados de material aplicado ou retirado para a região Norte.</span></div>
+      <p v-if="opts.length && !sel.length" class="mf-hint">Clique em um cartão para abrir o gráfico.</p>
+    </section>
+    <safe-block v-for="r in vis" :key="r" nome="o material"><mat-apl :reg="r"></mat-apl></safe-block>`,
+  setup() {
+    const sel = ref([]);
+    const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
+    const opts = computed(() => MAT_ORD.filter(k => !r.value || k.startsWith(r.value)).map(k => {
+      const R = MAT_REG[k], meses = R.dados.meses.map(m => ({t: m.t, q: sum(Object.values(m.d).map(a => sum(a)))}));
+      return {k, ret: R.tipo === "retirado", tipo: R.tipo === "retirado" ? "Retirado" : "Aplicado", reg: R.t, meses, tot: sum(meses.map(m => m.q))};
+    }));
+    const vis = computed(() => MAT_ORD.filter(k => sel.value.includes(k) && opts.value.some(o => o.k === k)));
+    const tog = k => { sel.value = sel.value.includes(k) ? sel.value.filter(x => x !== k) : [...sel.value, k]; };
+    const todos = () => { sel.value = opts.value.map(o => o.k); };
+    return {sel, opts, vis, tog, todos, nf0};
+  },
+};
+
 /* --------------------------------- app -------------------------------- */
 createApp({
-  components: {SideNav, TopBar, CobStats, KpiStrip, MatApl, TestCat, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
+  components: {SideNav, TopBar, CobStats, KpiStrip, MatApl, MatSec, MovChart, TestCat, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
   template: `<div class="shell" :class="{mini}">
       <div class="main-col">
         <top-bar></top-bar>
@@ -2696,9 +2839,11 @@ createApp({
           <safe-block nome="os equipamentos em campo"><kpi-strip></kpi-strip>
             <apl-cat v-if="verApl"></apl-cat>
             <test-cat v-if="verTest"></test-cat></safe-block>
-          <div id="sec-mat" class="ma-sec">
-            <safe-block v-for="r in matCards" :key="r" nome="o material"><mat-apl :reg="r"></mat-apl></safe-block>
-            <div v-if="!matCards.length" class="card2 ma ma-vazio" role="status"><b>Material aplicado e retirado</b><span>Ainda não há dados de material para a região Norte.</span></div>
+          <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
+          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material<small>RM, DM, aplicados e retirados</small></h2>
+          <div class="ma-sec">
+            <safe-block nome="o gráfico de RM, DM e aplicados"><mov-chart></mov-chart></safe-block>
+            <safe-block nome="o filtro de material"><mat-sec></mat-sec></safe-block>
           </div>
         </main>
       </div>
