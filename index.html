@@ -1003,7 +1003,7 @@ const KpiStrip = {
         {t: "Campo: aplicação e retirada", x: `Equipamentos com N° de série · ${EQ.meta.periodo}`, cls: "eq", items: [
           {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados", c: "var(--navy)", i: KPI_ICO.total, w: "big",
             sp: apl ? [{t: "Novos", q: e.n, c: "var(--c-novo)", p: pct.format(pn)}, {t: "Reaproveitados", q: e.r, c: "var(--c-reap)", p: pct.format(pr)},
-              ...(e.o ? [{t: "Obsoletos (fora da conta)", q: 0, c: "#94a3b8", p: nf0.format(e.o)}] : [])] : null},
+] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
           {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
@@ -1694,7 +1694,7 @@ const niceTicks = max => { const raw = Math.max(1, max) / 4, mag = Math.pow(10, 
   return {top, ticks: out}; };
 const MovChart = {
   template: `<section class="card2 mv" aria-label="Requisições, devoluções e aplicados">
-      <header class="c2-h"><div class="c2-t"><span v-if="faixa" class="c2-k">{{ faixa }}</span><b>RM, DM e aplicados <span class="ma-reg">{{ periodo }}</span></b></div>
+      <header class="c2-h"><div class="c2-t"><b>Movimentação de material</b></div>
         <div class="mv-leg"><span v-for="s in series" :key="s.k" :style="{'--lc': s.c}">{{ s.t }}</span></div></header>
       <div v-if="grupos.length" class="mv-body">
         <div class="mv-plot" role="img" :aria-label="aria">
@@ -1782,7 +1782,6 @@ createApp({
           <div id="sec-eq" class="sh-anc" aria-hidden="true"></div>
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Equipamentos em campo</h2>
           <safe-block nome="os equipamentos em campo"><kpi-strip></kpi-strip>
-            <apl-cat v-if="verApl"></apl-cat>
             </safe-block>
           <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material</h2>
