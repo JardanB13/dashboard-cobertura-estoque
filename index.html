@@ -987,6 +987,22 @@ const MatApl = {
   },
 };
 
+/* Retirados de um mês (mesmo filtro do painel), lendo o bloco daquele mês */
+const retDoMes = (k, rows, semFiltro) => { const M = EQ_ALL.meses[k]; if (!M || M.meta.semRetirados) return null;
+  const seen = new Set(); let t = 0, ap = 0;
+  rows.forEach(x => { if (seen.has(x.key)) return; seen.add(x.key); const e = M.c[`${fold(x.c).trim()}|${x.uf}`]; if (e) { t += e.t || 0; ap += e.n + e.r; } });
+  if (semFiltro) { const fo = store.f.reg ? (M.meta.foraReg || {})[store.f.reg] || {} : M.meta.fora || {}; t += fo.t || 0; ap += (fo.n || 0) + (fo.r || 0); }
+  return {t, ap}; };
+/* Mês sem retirados no relatório: média do mês anterior e do seguinte que tenham retirados (só os que têm valor) */
+const retEstimado = (rows, semFiltro) => {
+  const i = MESES_DISP.indexOf(store.f.mes);
+  const viz = [MESES_DISP.slice(0, i).reverse().find(k => !EQ_ALL.meses[k].meta.semRetirados), MESES_DISP.slice(i + 1).find(k => !EQ_ALL.meses[k].meta.semRetirados)]
+    .filter(Boolean).map(k => ({k, ...retDoMes(k, rows, semFiltro)}))
+    /* o mês só entra se tinha a região/almoxarifado de fato (aplicados ≥ 5% dos do mês atual): setembro não tinha o Norte */
+    .filter(x => x.t > 0 && x.ap >= 0.05 * (eqSum(rows).n + eqSum(rows).r));
+  if (!viz.length) return null;
+  const nome = k => (MES_EXT[String(EQ_ALL.meses[k].meta.periodo).slice(0, 3)] || k).toLowerCase();
+  return {v: Math.round(sum(viz.map(x => x.t)) / viz.length), meses: viz.map(x => nome(x.k)).join(" e ")}; };
 const KpiStrip = {
   template: `<section class="kpis" aria-live="polite">
       <div v-for="g in groups" :key="g.t" class="kg" :class="g.cls">
@@ -1019,7 +1035,9 @@ const KpiStrip = {
 ] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
-          EQ.meta.semRetirados ? {k: "ret", l: "Retirados de clientes", v: "–", s: "Sem dados de retirados no mês", c: "var(--c-ret)", i: KPI_ICO.ret}
+          EQ.meta.semRetirados ? (() => { const est = retEstimado(rows, semFiltro);
+              return {k: "ret", l: "Retirados de clientes", v: est ? nf0.format(est.v) : "–", c: "var(--c-ret)", i: KPI_ICO.ret,
+                s: est ? "Estimativa · média de " + est.meses : "Sem dados de retirados no mês"}; })()
             : {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
         ]},
       ];
