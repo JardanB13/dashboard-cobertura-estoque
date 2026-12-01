@@ -129,6 +129,7 @@ def processar(mov_xlsx, apl_xlsx, hub_de, hub_cid):
 
 def main(args):
     cat_ref = None
+    categoria = lambda m, c=None: None   # sem --categorias não é usada; definida para o código ficar à prova de mudanças
     if "--categorias" in args:
         i = args.index("--categorias"); cat_ref = args[i + 1]; args = args[:i] + args[i + 2:]
     if cat_ref:
