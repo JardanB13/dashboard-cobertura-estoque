@@ -32,7 +32,11 @@ UF_CONTRATO = {"1": "PB", "2": "RN", "3": "PE", "4": "BA"}
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 # Projetos cujo nome não bate direto com o almoxarifado do cobertura.js
 APELIDO_PROJETO = {"sto ant platina": "sap", "ourofino": "ouro fino"}
-UF_PROJETO = {"santa rita": "MG"}  # projeto sem almoxarifado no mapa: UF de referência
+# projeto sem almoxarifado no mapa: UF de referência (sem isso a UF sairia do contrato, que só vale p/ o Nordeste)
+UF_PROJETO = {"santa rita": "MG",
+              "marituba": "PA", "abaetetuba": "PA", "tucurui": "PA", "cabanos": "PA",
+              "chapadinha": "MA", "piripiri": "PI",
+              "camocim": "CE", "guaraciaba": "CE", "ipueiras": "CE", "boaviagem": "CE"}
 
 fold = lambda x: unicodedata.normalize("NFD", str(x)).encode("ascii", "ignore").decode().lower().strip()
 chave = lambda x: re.sub(r"[^a-z0-9]+", " ", fold(x)).strip()

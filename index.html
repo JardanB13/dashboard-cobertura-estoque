@@ -1169,6 +1169,8 @@ const MatApl = {
   },
 };
 
+/* mês da triagem (conversão CM), que pode ser anterior ao dos aplicados */
+const CONV_MES = (typeof CONV !== "undefined" && CONV && CONV.meta && CONV.meta.periodo) || "";
 const KpiStrip = {
   template: `<section class="kpis" aria-live="polite">
       <div v-for="g in groups" :key="g.t" class="kg" :class="g.cls">
@@ -1206,7 +1208,7 @@ const KpiStrip = {
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
           {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret, w: "half"},
-          {k: "test", l: "Equipamentos testados", v: nf0.format(ts.n), p: ts.n ? ts.r / ts.n : null, s: `${ts.n ? pct.format(ts.r / ts.n) : "–"} aprovados como reaproveitados`, c: "var(--c-reap)", i: KPI_ICO.test, w: "half"},
+          {k: "test", l: "Equipamentos testados", v: nf0.format(ts.n), p: ts.n ? ts.r / ts.n : null, s: `${ts.n ? pct.format(ts.r / ts.n) : "–"} aprovados como reaproveitados` + (CONV_MES && CONV_MES !== EQ.meta.periodo ? ` · dados de ${MES_EXT[CONV_MES.slice(0, 3)] || CONV_MES}` : ""), c: "var(--c-reap)", i: KPI_ICO.test, w: "half"},
         ]},
       ];
     });
@@ -1894,7 +1896,7 @@ const niceTicks = max => { const raw = Math.max(1, max) / 4, mag = Math.pow(10, 
   return {top, ticks: out}; };
 const MovChart = {
   template: `<section class="card2 mv" aria-label="Requisições, devoluções e aplicados">
-      <header class="c2-h"><div class="c2-t"><b>RM, DM e aplicados <span class="ma-reg">{{ periodo }}</span></b></div>
+      <header class="c2-h"><div class="c2-t"><span v-if="faixa" class="c2-k">{{ faixa }}</span><b>RM, DM e aplicados <span class="ma-reg">{{ periodo }}</span></b></div>
         <div class="mv-leg"><span v-for="s in series" :key="s.k" :style="{'--lc': s.c}">{{ s.t }}</span></div></header>
       <div v-if="grupos.length" class="mv-body">
         <div class="mv-plot" role="img" :aria-label="aria">
@@ -1915,20 +1917,22 @@ const MovChart = {
             <span :title="s.d">{{ s.t }}<em>{{ s.u }}</em></span><b>{{ nf0.format(tot[s.k]) }}</b></div>
         </div>
       </div>
-      <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Os relatórios de movimentação (RM/DM) e de aplicados ainda não trazem a região Norte.</span></div>
+      <div v-else class="ma-vazio"><b>Sem dados para esta seleção</b><span>Os relatórios de movimentação (RM/DM) e de aplicados não trazem esta região no período.</span></div>
     </section>`,
   setup() {
     const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
     const docs = (CONV && CONV.docs) || {};
-    const grupos = computed(() => ["ne", "ss"].filter(k => !r.value || r.value === k)
+    const grupos = computed(() => ["ne", "ss", "no"].filter(k => !r.value || r.value === k)
       .map(k => ({k, t: REG_T[k], rm: (docs[k] || {}).RM || 0, dm: (docs[k] || {}).DM || 0, ap: aplReg(k)}))
       .filter(g => g.rm + g.dm + g.ap > 0));
     const tot = computed(() => Object.fromEntries(MV_SER.map(s => [s.k, sum(grupos.value.map(g => g[s.k]))])));
     const esc = computed(() => niceTicks(Math.max(0, ...grupos.value.flatMap(g => MV_SER.map(s => g[s.k])))));
-    const p = String(CONV?.meta?.periodo || EQ.meta.periodo || "");
+    /* período do RM/DM (docsMeta, relatório próprio); sem ele, o da conversão */
+    const dm = CONV?.docsMeta, p = String(dm?.periodo || CONV?.meta?.periodo || EQ.meta.periodo || "");
     const periodo = (MES_EXT[p.slice(0, 3)] || p) + (p.includes("/") ? " " + p.split("/")[1] : "");
+    const faixa = dm?.de && dm?.ate ? `RM/DM de ${dm.de.slice(0, 5)} a ${dm.ate.slice(0, 5)}` : "";
     const aria = computed(() => grupos.value.map(g => `${g.t}: RM ${g.rm}, DM ${g.dm}, aplicados ${g.ap}`).join("; "));
-    return {series: MV_SER, grupos, tot, esc, periodo, aria, nf0};
+    return {series: MV_SER, grupos, tot, esc, periodo, faixa, aria, nf0};
   },
 };
 
@@ -1936,7 +1940,7 @@ const MAT_ORD = ["ne", "ss", "neRet", "ssRet"];
 const MatSec = {
   components: {MatApl, SafeBlock},
   template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
-      <header class="c2-h"><div class="c2-t"><b>Material aplicado e retirado</b></div>
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }} · Power BI</span><b>Material aplicado e retirado</b></div>
         <div class="mf-acts" v-if="opts.length">
           <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
           <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
@@ -1961,7 +1965,8 @@ const MatSec = {
     const vis = computed(() => MAT_ORD.filter(k => sel.value.includes(k) && opts.value.some(o => o.k === k)));
     const tog = k => { sel.value = sel.value.includes(k) ? sel.value.filter(x => x !== k) : [...sel.value, k]; };
     const todos = () => { sel.value = opts.value.map(o => o.k); };
-    return {sel, opts, vis, tog, todos, nf0};
+    const ms = MAT_APL.meses.map(m => m.t), mesesTxt = ms.length > 1 ? `${ms[0]} a ${ms[ms.length - 1].toLowerCase()}` : (ms[0] || "");
+    return {sel, opts, vis, tog, todos, nf0, mesesTxt};
   },
 };
 
