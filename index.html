@@ -1374,9 +1374,9 @@ const MapPanel = {
     /* GeoJSON a partir do estado */
     const popMax = Math.max(1, ...BASE_ROWS.map(r => r.pop || 0));
     const metricMax = () => Math.max(1, ...BASE_ROWS.map(metricCity));
-    const fcCities = rows => ({type: "FeatureCollection", features: rows.map(r => ({type: "Feature", id: r.i,
+    const fcCities = rows => { const mx = store.metric ? metricMax() : 1; return {type: "FeatureCollection", features: rows.map(r => ({type: "Feature", id: r.i,
       geometry: {type: "Point", coordinates: [r.lon, r.lat]},
-      properties: {i: r.i, n: r.c, b: r.fxI, a: r.aprox ? 1 : 0, w: store.metric ? Math.pow(metricCity(r) / metricMax(), 0.4) : store.weight === "populacao" ? Math.sqrt((r.pop || 0) / popMax) : 1}}))});
+      properties: {i: r.i, n: r.c, b: r.fxI, a: r.aprox ? 1 : 0, w: store.metric ? Math.pow(metricCity(r) / mx, 0.4) : store.weight === "populacao" ? Math.sqrt((r.pop || 0) / popMax) : 1}}))}; };
     const fcLinks = rows => ({type: "FeatureCollection", features: rows.map(r => ({type: "Feature",
       geometry: {type: "LineString", coordinates: [[r.hub.lon, r.hub.lat], [r.lon, r.lat]]}, properties: {b: r.fxI, i: r.i}}))});
     const fcRealoc = rows => { const ids = new Set(rows.map(r => r.i));
@@ -1793,8 +1793,12 @@ const CobStats = {
           s: ctx + " · " + nUf + (nUf === 1 ? " estado" : " estados")},
         {k: "cid", l: "Lojas atendidas", v: nf0.format(st.n), c: "#4a7fc1", i: COB_ICO.cid,
           s: nHubs ? "Média de " + nf1.format(st.n / nHubs) + " por almoxarifado" : ""},
-        {k: "doc", l: "Requisições atendidas", v: nf0.format(totDocs), c: "#0f766e", i: COB_ICO.doc,
-          s: st.n ? "RM + DM · média de " + nf1.format(totDocs / st.n) + " por loja" : "RM + DM no período"},
+        /* RM/DM só existem por região: com um almoxarifado escolhido, mostra o total da região dele (sem média por loja) */
+        store.f.hub
+          ? {k: "doc", l: "Requisições · " + REG_T[regAtual], v: nf0.format(totDocs), c: "#0f766e", i: COB_ICO.doc,
+              s: "Total da região · o relatório não separa por almoxarifado"}
+          : {k: "doc", l: "Requisições atendidas", v: nf0.format(totDocs), c: "#0f766e", i: COB_ICO.doc,
+              s: st.n ? "RM + DM · média de " + nf1.format(totDocs / st.n) + " por loja" : "RM + DM no período"},
         (() => { const tot = sum(Object.values(EQUIPES)), r = regAtual && EQUIPES[regAtual] != null ? regAtual : "";
           return {k: "eqp", l: "Equipes" + (r ? " · " + REG_T[r] : " por região"), v: nf0.format(r ? EQUIPES[r] : tot), c: "#b45309", i: COB_ICO.eqp,
             s: r ? "Equipes de campo da região" : "Equipes de campo em todas as regiões"}; })(),
