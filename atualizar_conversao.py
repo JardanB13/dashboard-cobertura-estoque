@@ -10,7 +10,8 @@ Entradas (SINAPSE):
   2. Materiais Aplicados/Retirados (completo), só projetos de operação ("OP-").
 
 Saída por almoxarifado (coluna "Projeto"):
-  hubs   = todas as conversões de RET no mês: [REAP, SUC, DET, DEF]
+  hubs   = RET convertidos no mês, pelo destino final de cada série (última conversão, por data+hora):
+           [REAP, SUC, DET, DEF] (+ OBS com --categorias)
   status = cada RET convertido em REAP no mês: [instalado, com o técnico, no almoxarifado]
   ret    = cada equipamento RETIRADO no mês (pela série), situação no fim do mês:
            [REAP, SUC, DET, DEF, estornado, devolvido aguardando triagem, não devolvido]
@@ -35,6 +36,22 @@ num = lambda s: pd.to_numeric(s.astype(str).str.replace(".", "", regex=False).st
 serie = lambda s: s.astype(str).str.strip().str.upper()
 VAZIO = {"-", "NAN", ""}
 
+def hora(s):
+    """'Hora Criação' -> timedelta. Aceita '9:05:00', '09:05', '1900-01-01 09:05:00' e fração do dia do Excel
+    (0.378...). Comparar como texto ordenava '10:00' antes de '9:00'; vazio/inválido vira NaT."""
+    txt = s.astype(str).str.strip()
+    hms = txt.str.extract(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
+    td = pd.to_timedelta(pd.to_numeric(hms[0], errors="coerce") * 3600 + pd.to_numeric(hms[1], errors="coerce") * 60
+                         + pd.to_numeric(hms[2], errors="coerce").fillna(0), unit="s")
+    frac = pd.to_numeric(txt, errors="coerce")
+    return td.where(td.notna(), pd.to_timedelta(frac.where((frac >= 0) & (frac < 1)), unit="D"))
+
+def depois(t, t_ref, tem_hora, ref_tem_hora, estrito=True):
+    """t aconteceu depois de t_ref? Com hora nos dois, compara data+hora; sem hora, só a data (mesmo dia conta)."""
+    if pd.isna(t) or pd.isna(t_ref): return False
+    if tem_hora and ref_tem_hora: return t > t_ref if estrito else t >= t_ref
+    return t.normalize() >= t_ref.normalize()
+
 def carregar_js(nome):
     txt = (RAIZ / nome).read_text(encoding="utf-8")
     return json.loads(txt[txt.index("=") + 1:].strip().rstrip(";"))
@@ -55,6 +72,8 @@ def processar(mov_xlsx, apl_xlsx, hub_de, hub_cid):
     m["tm"] = m["Tipo Movimento"].fillna("").str.strip()
     m["tp"] = m["Descrição Material"].str.extract(r"^\s*([A-Z]+)\s*-")[0].fillna("NOVO")
     m["dt"] = pd.to_datetime(m["Data Movimento"], format="%d/%m/%Y", errors="coerce")
+    m["h"] = hora(m["Hora Criação"]) if "Hora Criação" in m.columns else pd.NaT
+    m["ts"] = m["dt"] + m["h"].fillna(pd.Timedelta(0)); m["temH"] = m["h"].notna()
 
     a = ler(apl_xlsx)
     a = a[a["Projeto"].astype(str).str.upper().str.startswith("OP-")].copy()   # só operações
@@ -66,23 +85,31 @@ def processar(mov_xlsx, apl_xlsx, hub_de, hub_cid):
     # eventos de conversão (um por documento CM e série): de -> para
     cm = m[m["tm"] == "CM"]
     sai = cm[cm["S"] > 0].groupby(["Nº. Doc", "ser"]).agg(de=("tp", "first"), dt=("dt", "min"), proj=("Projeto", "first"),
-                                                          hora=("Hora Criação", "min"), mat=("Descrição Material", "first"),
+                                                          hora=("h", "min"), mat=("Descrição Material", "first"),
                                                           cmat=("Cod.Mat.", "first"))
     ent = cm[cm["E"] > 0].groupby(["Nº. Doc", "ser"]).agg(para=("tp", "first"))
     ev = sai.join(ent, how="left").reset_index().sort_values(["dt", "hora", "Nº. Doc"])
     ev["para"] = ev["para"].fillna("OUTRO")
+    ev["ts"] = ev["dt"] + ev["hora"].fillna(pd.Timedelta(0)); ev["temH"] = ev["hora"].notna()
 
-    rm = m[m["tm"] == "RM"].groupby("ser")["dt"].max()
-    dm_all = m[m["tm"] == "DM"][["ser", "dt"]]
+    # última entrega ao técnico (RM) por série, com data+hora quando houver
+    rm = m[m["tm"] == "RM"].sort_values("ts").groupby("ser")[["ts", "temH"]].last()
+    dm_all = m[m["tm"] == "DM"][["ser", "dt", "ts", "temH"]]
 
-    # 1) todas as conversões de RET no mês
+    # 1) RET convertidos no mês: uma linha por série, a última conversão (destino final)
     cv = ev[ev["de"] == "RET"].drop_duplicates("ser", keep="last").copy()
     cv["hub"] = cv["proj"].map(hub_de)
     def st_reap(r):
         s, d = r["ser"], r["dt"]
-        if s in inst and inst[s] >= d: return "instalado"
-        dm_s = dm_all[dm_all["ser"] == s]["dt"]
-        if s in rm and rm[s] >= d and not (len(dm_s) and dm_s.max() >= rm[s]): return "tecnico"
+        # aplicação no cliente: o relatório de aplicados só tem a data, então a do mesmo dia da conversão conta
+        # (converter de manhã e instalar à tarde é o fluxo normal; com ">" esses casos virariam "almox")
+        if s in inst and pd.notna(inst[s]) and pd.notna(d) and inst[s] >= d: return "instalado"
+        if s in rm.index:
+            t_rm, h_rm = rm.at[s, "ts"], rm.at[s, "temH"]
+            if depois(t_rm, r["ts"], h_rm, r["temH"]):   # RM depois da conversão (com hora: estritamente depois)
+                dm_s = dm_all[dm_all["ser"] == s]
+                devolvido = any(depois(t, t_rm, h, h_rm, estrito=False) for t, h in zip(dm_s["ts"], dm_s["temH"]))
+                if not devolvido: return "tecnico"
         return "almox"
     reap = cv[cv["para"] == "REAP"].copy(); reap["st"] = reap.apply(st_reap, axis=1)
 
