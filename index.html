@@ -266,7 +266,7 @@ button,select,input{font:inherit;color:inherit}
 /* ---------- Equipamentos em campo (cartões KPI) ---------- */
 .kpis{display:block;animation:rise .45s .04s ease both}
 .kg{display:block;min-width:0}
-.kg.eq .kg-c{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(4,minmax(0,1fr));gap:12px}
+.kg.eq .kg-c{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:12px}
 .kpi{position:relative;display:flex;flex-direction:column;min-width:0;padding:.85rem 1rem .8rem;background:var(--panel);border:1px solid var(--line);
   border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;container-type:inline-size;
   transition:transform .15s ease,box-shadow .15s ease,border-color .15s,opacity .2s}
@@ -350,7 +350,7 @@ button,select,input{font:inherit;color:inherit}
 .mf-acts{display:flex;gap:8px}
 .mf-acts button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);font:500 .75rem var(--font);color:var(--ink-2);cursor:pointer;transition:border-color .15s,color .15s}
 .mf-acts button:hover{border-color:var(--accent);color:var(--accent)}
-.mf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 20px 18px}
+.mf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 20px 18px}
 .mf-t{--k:var(--accent);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k cta" "r v";align-items:center;gap:8px 10px;padding:.8rem .95rem;
   border:1px solid var(--line);border-radius:12px;background:var(--panel-2);cursor:pointer;text-align:left;font:inherit;color:inherit;
   transition:border-color .15s,box-shadow .15s,background .15s}
@@ -428,7 +428,7 @@ button,select,input{font:inherit;color:inherit}
 
 /* ---------- Responsivo ---------- */
 @media (max-width:1200px){.mf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:1280px){.kg.eq .kg-c{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.big{grid-column:1/-1}}
+@media (max-width:1280px){.kg.eq .kg-c{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.big{grid-column:1/-1}}
 @media (max-width:1100px){
   .kg.eq .kg-c{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi.big{grid-column:1/-1;grid-row:auto}
@@ -478,6 +478,7 @@ button,select,input{font:inherit;color:inherit}
 <script src="cobertura.js"></script>
 <script src="equipamentos.js"></script>
 <script src="conversao.js"></script>
+<script src="material.js"></script>
 <script src="ufs.js"></script>
 <script>
 "use strict";
@@ -701,12 +702,10 @@ const CONV_DEF = {
 const METRICS = {
   total: {t: "Aplicados em cliente", f: e => e.n + e.r}, novo: {t: "Equipamentos novos", f: e => e.n},
   reap: {t: "Reaproveitados", f: e => e.r}, ret: {t: "Retirados de clientes", f: e => e.t},
-  test: {t: "Equipamentos testados"},
 };
-const hubTest = h => (CONV && CONV.hubs[h] ? sum(CONV.hubs[h]) : 0);
 const metricCity = r => { const m = store.metric; if (!m) return 1;
-  if (m === "test") return hubTest(r.h); const e = eqOf(r); return e ? METRICS[m].f(e) : 0; };
-const metricHub = (h, rows) => { const m = store.metric; if (m === "test") return hubTest(h);
+  const e = eqOf(r); return e ? METRICS[m].f(e) : 0; };
+const metricHub = (h, rows) => {
   const seen = new Set(); return sum(rows.filter(r => !seen.has(r.key) && seen.add(r.key)).map(metricCity)); };
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 const ST_DEF = {
@@ -718,105 +717,6 @@ const RET_DEF = {
   REAP: {t: "Reaproveitado", c: "var(--c-reap)"}, SUC: {t: "Sucata", c: "#475569"}, DET: {t: "DET", c: "#94a3b8"}, DEF: {t: "DEF", c: "#cbd5e1"},
   estorno: {t: "Conversão estornada", c: "#cbd5e1"}, aguardando: {t: "Devolvido · aguardando triagem", c: "#7b93b3"},
   naodev: {t: "Não devolvido · com o técnico", c: "var(--c-att)"},
-};
-const ConvPanel = {
-  template: `<section class="dst" aria-label="Triagem dos retirados por região">
-      <div v-for="g in blocos" :key="g.reg" class="tri-reg">
-        <div class="tri tri2 card2" :class="{'com-cat': verCat}">
-          <header class="c2-h"><div class="c2-t"><span class="c2-k">Almoxarifado · {{ periodo }}</span><b>Triagem dos retirados</b></div>
-          <details class="tri-dd" :open="aberto === g.reg" @toggle="onToggle(g.reg, $event)">
-            <summary><span class="dot"></span>Reaproveitado<em v-if="nSel(g.reg)">+{{ nSel(g.reg) }} status</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <div class="tri-pop" role="group" aria-label="Status exibidos">
-              <label class="fix"><input type="checkbox" checked disabled><i style="--c:var(--c-reap)"></i>Reaproveitado <small>sempre visível</small></label>
-              <template v-for="gr in grupos" :key="gr.t"><div class="tri-pop-g">{{ gr.t }}</div>
-              <label v-for="o in gr.itens" :key="o.k"><input type="checkbox" :checked="tem(g.reg, o.k)" @change="alterna(g.reg, o.k)"><i :style="{'--c': o.c}"></i>{{ o.t }}<code v-if="o.cod">{{ o.cod }}</code></label></template>
-              <div class="tri-pop-a"><button type="button" @click="todos(g.reg, true)">Marcar todos</button><button type="button" @click="todos(g.reg, false)">Limpar</button></div>
-            </div>
-          </details></header>
-          <div class="t2-top"><div class="t2-kpis">
-            <div v-for="t in resumo(g)" :key="t.k" class="t2-k" :class="t.cls">
-              <div class="t2-v">{{ t.v }}</div>
-              <div class="t2-l">{{ t.l }}</div>
-              <div class="t2-s">{{ t.s }}</div>
-              <div v-if="t.p != null" class="t2-bar"><i :style="{width: (t.p * 100) + '%'}"></i></div></div>
-          </div>
-          <aside v-if="verCat" class="t2-cat" aria-label="Aprovados como reaproveitado por categoria">
-            <div class="t2-gt">Aprovados por categoria</div>
-            <div v-for="x in porCat(g)" :key="x.k" class="t2-crow">
-              <span class="nm">{{ x.l }}</span><span class="tr"><i :style="{width: x.p * 100 + '%'}"></i></span>
-              <span class="q">{{ nf0.format(x.q) }}</span><span class="p">{{ pct.format(x.p) }}</span></div>
-            <div class="t2-crow t2-tot"><span class="nm">Total</span><span></span>
-              <span class="q">{{ nf0.format(porCat(g).reduce((s, x) => s + x.q, 0)) }}</span><span class="p">100%</span></div>
-          </aside></div>
-          <div v-if="detalhes(g).length" class="t2-det">
-            <div v-for="d in detalhes(g)" :key="d.t" class="t2-grp">
-              <div class="t2-gt">{{ d.t }}</div>
-              <div v-for="x in d.itens" :key="x.k" class="t2-row" :style="{'--c': x.c}">
-                <span class="nm"><i></i>{{ x.t }}</span><span class="tr"><i :style="{width: d.n ? (x.q / d.n * 100) + '%' : 0}"></i></span>
-                <span class="q">{{ nf0.format(x.q) }}</span><span class="p">{{ d.n ? pct.format(x.q / d.n) : "–" }}</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>`,
-  setup() {
-    const M = CONV.meta, periodo = MES_EXT[String(M.periodo).slice(0, 3)] || M.periodo;
-    const ids = (src, reg) => (store.f.hub ? (REG(store.f.hub) === reg ? [store.f.hub] : []) : Object.keys(src || {}).filter(h => reg === "all" || REG(h) === reg));
-    const soma = (src, reg, i) => sum(ids(src, reg).map(h => (src[h] || [])[i] || 0));
-    const blocos = computed(() => {
-      const regs = [store.f.hub ? REG(store.f.hub) : store.f.reg || "all"];
-      return regs.map(reg => {
-        const rs = CONV.retSem || {}, sem = store.f.hub ? [] : reg === "all" ? (M.retK || []).map((_, i) => sum(Object.values(rs).map(v => v[i] || 0))) : rs[reg] || [];
-        const rit = (M.retK || []).map((k, i) => ({k, ...RET_DEF[k], q: soma(CONV.ret, reg, i) + (sem[i] || 0)})).filter(x => x.q || ["REAP", "aguardando", "naodev"].includes(x.k));
-        const cit = M.destinos.map((k, i) => ({k, ...(CONV_DEF[k] || {t: k, c: "var(--ink-3)"}), q: soma(CONV.hubs, reg, i)}));
-        const sit = (M.status || []).map((k, i) => ({k, ...ST_DEF[k], q: soma(CONV.status, reg, i)}));
-        return {reg, titulo: REG_T[reg] || "Todas as regiões",
-          ret: {items: rit, n: sum(rit.map(x => x.q))}, cv: {items: cit, n: sum(cit.map(x => x.q))},
-          st: {items: sit, n: sum(sit.map(x => x.q)), aria: sit.map(x => `${x.t} ${x.q}`).join(", ")}};
-      });
-    });
-    const escopo = computed(() => (store.f.hub ? ` · ${HUB0.get(store.f.hub)?.nome || ""}` : ""));
-    // filtro suspenso por região: Reaproveitado sempre visível; os demais status entram quando marcados
-    const opcoes = ["SUC", "DET", "DEF"].map(k => ({k, ...RET_DEF[k], cod: ["SUC", "DET", "DEF"].includes(k) && RET_DEF[k].t !== k ? k : ""}));
-    const grupos = [{t: "Resultado da triagem", itens: opcoes}];
-    const sel = reactive({all: [], no: [], ne: [], ss: []}), aberto = ref("");
-    const tem = (reg, k) => sel[reg].includes(k);
-    const nSel = reg => sel[reg].length;
-    const alterna = (reg, k) => { sel[reg] = tem(reg, k) ? sel[reg].filter(x => x !== k) : [...sel[reg], k]; };
-    const todos = (reg, on) => { sel[reg] = on ? opcoes.map(o => o.k) : []; };
-    const onToggle = (reg, e) => { if (e.target.open) aberto.value = reg; else if (aberto.value === reg) aberto.value = ""; };
-    const fora = e => { if (aberto.value && !e.target.closest(".tri-dd")) aberto.value = ""; };
-    onMounted(() => document.addEventListener("click", fora));
-    onBeforeUnmount(() => document.removeEventListener("click", fora));
-    const ver = (reg, items) => {
-      const vis = items.filter(x => x.k === "REAP" || tem(reg, x.k)), rest = items.filter(x => !vis.includes(x));
-      return rest.length ? [...vis, {k: "_", t: "Demais situações", c: "#cbd5e1", q: sum(rest.map(x => x.q))}] : vis;
-    };
-    // resumo simples: 3 números + detalhes dos status marcados no filtro
-    const q = (items, k) => (items.find(x => x.k === k) || {}).q || 0;
-    const resumo = g => {
-      const ap = q(g.cv.items, "REAP");
-      return [
-        {k: "t", v: nf0.format(g.cv.n), l: "Equipamentos testados", s: "no almoxarifado, em " + periodo.toLowerCase(), p: null},
-        {k: "a", v: nf0.format(ap), l: "Aprovados como reaproveitado", s: (g.cv.n ? pct.format(ap / g.cv.n) : "–") + " dos testados", p: g.cv.n ? ap / g.cv.n : 0, cls: "t2-main"},
-      ];
-    };
-    // aprovados como reaproveitado por categoria (aparece ao clicar no card "Equipamentos testados")
-    const verCat = computed(() => store.metric === "test" && !!CONV.reapCat);
-    const porCat = g => {
-      const acc = {};
-      ids(CONV.reapCat, g.reg).forEach(h => Object.entries(CONV.reapCat[h] || {}).forEach(([k, n]) => { acc[k] = (acc[k] || 0) + n; }));
-      const tot = sum(Object.values(acc));
-      return Object.entries(acc).map(([k, q]) => ({k, l: CAT_T[k] || k, q, p: tot ? q / tot : 0})).sort((a, b) => b.q - a.q);
-    };
-    const detalhes = g => {
-      const it = (items, ks) => ks.filter(k => tem(g.reg, k)).map(k => ({k, ...RET_DEF[k], q: q(items, k)}));
-      return [
-        {t: "Resultado dos testes", n: g.cv.n, itens: it(g.cv.items, ["SUC", "DET", "DEF"])},
-      ].filter(d => d.itens.length);
-    };
-    return {blocos, escopo, periodo, meta: M, nf0, pct, opcoes, grupos, aberto, tem, nSel, alterna, todos, onToggle, ver, resumo, detalhes, verCat, porCat};
-  },
 };
 
 const KPI_ICO = {
@@ -872,38 +772,6 @@ const CatPanel = {
   },
 };
 
-/* Ao clicar em "Equipamentos testados": aprovados como reaproveitado por categoria */
-const TestCat = {
-  template: `<section v-if="linhas.length" class="tc card2" aria-label="Aprovados como reaproveitado por categoria">
-      <header class="c2-h"><div class="c2-t"><b>Aprovados como reaproveitado, por categoria</b></div>
-        <div class="tc-tot"><b>{{ nf0.format(total) }}</b><span>aprovados para reaproveitamento</span></div></header>
-      <div class="tc-grid">
-        <div v-for="x in linhas" :key="x.k" class="tc-row">
-          <span class="nm">{{ x.l }}</span><span class="tr"><i :style="{width: x.p * 100 + '%'}"></i></span>
-          <span class="q">{{ nf0.format(x.q) }}</span><span class="p">{{ pct.format(x.p) }}</span></div>
-      </div>
-    </section>`,
-  setup() {
-    const periodo = MES_EXT[String(CONV.meta.periodo).slice(0, 3)] || CONV.meta.periodo;
-    const iObs = (CONV.meta.destinos || []).indexOf("OBS");
-    const obs = computed(() => {
-      if (iObs < 0) return 0;
-      const hs = store.f.hub ? [store.f.hub] : Object.keys(CONV.hubs).filter(h => !store.f.reg || REG(h) === store.f.reg);
-      return sum(hs.map(h => (CONV.hubs[h] || [])[iObs] || 0));
-    });
-    const linhas = computed(() => {
-      const rc = CONV.reapCat || {}, acc = {};
-      const hs = store.f.hub ? [store.f.hub] : Object.keys(rc).filter(h => !store.f.reg || REG(h) === store.f.reg);
-      hs.forEach(h => Object.entries(rc[h] || {}).forEach(([k, n]) => { acc[k] = (acc[k] || 0) + n; }));
-      delete acc["SEM INFORMACAO"];
-      if (obs.value) acc.OBSOLETO = obs.value;
-      const tot = sum(Object.values(acc));
-      return Object.entries(acc).map(([k, q]) => ({k, l: CAT_T[k] || k, q, p: tot ? q / tot : 0})).sort((a, b) => b.q - a.q);
-    });
-    const total = computed(() => sum(linhas.value.filter(x => x.k !== "OBSOLETO").map(x => x.q)));
-    return {linhas, total, obs, periodo, nf0, pct};
-  },
-};
 
 /* Aplicados em cliente por categoria (aparece ao clicar no card "Aplicados em cliente") */
 const AplCat = {
@@ -975,76 +843,11 @@ const CatTabela = {
 /* ===== Equipes por região — atualize os números aqui ===== */
 const EQUIPES = {no: 196, ne: 277, ss: 304};
 
-/* ===== Material aplicado — jul a set/2026 (Power BI · Tecnologias detalhadas). [novo, reaproveitado, sem informação]. Nordeste: ===== */
-/* Setembro (NE e Sul/Sudeste) = mesmos números do card "Aplicados em cliente" do topo (SINAPSE · equipamentos.js): NE 8.201 + Sul/Sudeste 7.579 = 15.780 (+115 obsoletos no Sul/Sudeste, fora da conta do topo). */
-const MAT_APL = {
-  fonte: "Power BI · Materiais aplicados (Tecnologias detalhadas)",
-  cats: [
-    {k: "SEM INFORMACAO", c: "#7f8c8d"}, {k: "ROTEADOR WIFI 6", c: "#f2559b"}, {k: "ROTEADOR WIFI 5", c: "#29b6f6"},
-    {k: "RADIO", c: "#7b2cbf"}, {k: "ONU", c: "#c8102e"}, {k: "ONT WIFI 6", c: "#e3b505"}, {k: "ONT WIFI 5", c: "#1f9d3a"},
-  ],
-  /* "(Em branco)" (2 itens em agosto) não aparece no gráfico, mas segue somado no total do mês, como no Power BI */
-  meses: [
-    {k: "2026-07", t: "Julho", d: {"ONT WIFI 6": [3706, 1759], "ROTEADOR WIFI 6": [1792, 588], "ONT WIFI 5": [0, 850], "ONU": [0, 815],
-      "SEM INFORMACAO": [15, 37], "ROTEADOR WIFI 5": [4, 29], "RADIO": [0, 5]}},
-    {k: "2026-08", t: "Agosto", d: {"ONT WIFI 6": [3595, 1284], "ROTEADOR WIFI 6": [1247, 558], "ONT WIFI 5": [1, 1174], "ONU": [0, 527],
-      "SEM INFORMACAO": [14, 23], "ROTEADOR WIFI 5": [2, 34], "RADIO": [3, 19], "(Em branco)": [0, 0, 2]}},
-    {k: "2026-09", t: "Setembro", d: {"ONT WIFI 6": [3039, 1171], "ROTEADOR WIFI 6": [823, 822], "ONT WIFI 5": [0, 1537], "ONU": [2, 610],
-      "ROTEADOR WIFI 5": [33, 150], "SEM INFORMACAO": [0, 1], "RADIO": [5, 8]}},
-  ],
-  /* junho: só para a variação de julho (categorias exibidas no gráfico do Power BI) */
-  jun: {tot: 8892, d: {"ONT WIFI 6": 5234, "ROTEADOR WIFI 6": 2043, "ONT WIFI 5": 766, "ONU": 760}},
-};
-
-/* Sul/Sudeste — prints do Power BI (gráfico + cartões por tecnologia). Novo × reaproveitado sai da lista de modelos (prefixo REAP-).
-   "DEMAIS TECNOLOGIAS" = total do mês − (ONT WIFI 5 + ONT WIFI 6 + ROTEADOR WIFI 5 + OBSOLETO): ONU e outras sem detalhe no print.
-   OBSOLETO (Power BI, "Quantidade aplicada"): jul 134 · ago 104 · set 115. */
-const MAT_APL_SS = {
-  cats: [
-    {k: "DEMAIS TECNOLOGIAS", c: "#94a3b8"}, {k: "ROTEADOR WIFI 5", c: "#29b6f6"}, {k: "ONT WIFI 6", c: "#e3b505"}, {k: "ONT WIFI 5", c: "#1f9d3a"}, {k: "OBSOLETO", c: "#111827"},
-  ],
-  meses: [
-    {k: "2026-07", t: "Julho", d: {"ONT WIFI 5": [2132, 210], "ONT WIFI 6": [5798, 178], "ROTEADOR WIFI 5": [113, 616], "DEMAIS TECNOLOGIAS": [0, 0, 353], "OBSOLETO": [0, 0, 134]}},
-    {k: "2026-08", t: "Agosto", d: {"ONT WIFI 5": [1778, 173], "ONT WIFI 6": [4894, 276], "ROTEADOR WIFI 5": [98, 552, 2], "DEMAIS TECNOLOGIAS": [0, 0, 361], "OBSOLETO": [0, 0, 104]}},
-    {k: "2026-09", t: "Setembro", d: {"ONT WIFI 5": [1350, 177], "ONT WIFI 6": [4989, 188], "ROTEADOR WIFI 5": [116, 450], "DEMAIS TECNOLOGIAS": [0, 0, 309], "OBSOLETO": [0, 0, 115]}},
-  ],
-  /* junho: derivado da variação mostrada no Power BI para julho (+0,04%, +7,70%, +5,96%) */
-  jun: {tot: null, d: {"ONT WIFI 5": 2341, "ONT WIFI 6": 5549, "ROTEADOR WIFI 5": 688}},
-  mod: {"2026-07": {"ONT WIFI 5": [["ONU GPON - EG8041 X6-10 S/ VOIP", 1944], ["ONU HUAWEI -COMPLETA EG8145X6 VOIP", 176], ["REAP-ONU GPON - EG8041 X6-10 S/ VOIP", 95], ["REAP-ONU HUAWEI -COMPLETA EG8145X6 VOIP", 95], ["REAP-ONU GPON - EG8145V5-V2", 18], ["ONU GPON ZXHN F670L", 12], ["REAP- ONU GPON ZXHN F670L V9", 2]], "ONT WIFI 6": [["ONT ZTE GPON F6201B V9.3 WIFI6 AX3000", 5734], ["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000", 178], ["ONU WI-FI 6 DUAL BAND GPON VANTIVA", 64]], "ROTEADOR WIFI 5": [["REAP-ROTEADOR AC1200 ZTE H199A", 497], ["ROTEADOR MESH ZTE H196A - WIFI AC1200", 111], ["REAP-ROTEADOR MESH ZTE H196A - WIFI AC1200", 105], ["REAP-ROTEADOR TP-LINK ARCHER C6 AC1200", 13], ["REAP-ROTEADOR ZTE ZT199", 1], ["ROTEADOR AC1200 MESH ZTE H199A", 1], ["ROTEADOR AC1200 GIGABIT ZTE", 1]]}, "2026-08": {"ONT WIFI 5": [["ONU GPON - EG8041 X6-10 S/ VOIP", 1669], ["ONU HUAWEI -COMPLETA EG8145X6 VOIP", 94], ["REAP-ONU GPON - EG8041 X6-10 S/ VOIP", 69], ["REAP-ONU GPON - EG8145V5-V2", 66], ["REAP-ONU HUAWEI -COMPLETA EG8145X6 VOIP", 36], ["ONU GPON ZXHN F670L", 15], ["REAP- ONU GPON ZXHN F670L V9", 2]], "ONT WIFI 6": [["ONU WI-FI 6 DUAL BAND GPON VANTIVA", 3912], ["ONT ZTE GPON F6201B V9.3 WIFI6 AX3000", 982], ["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000", 275], ["REAP-ONU WI-FI 6 DUAL BAND GPON VANTIVA", 1]], "ROTEADOR WIFI 5": [["REAP-ROTEADOR AC1200 ZTE H199A", 450], ["ROTEADOR MESH ZTE H196A - WIFI AC1200", 92], ["REAP-ROTEADOR MESH ZTE H196A - WIFI AC1200", 90], ["REAP-ROTEADOR TP-LINK ARCHER C6 AC1200", 8], ["ROTEADOR AC1200 MESH ZTE H199A", 6], ["REAP-ROTEADOR AC PRO AC 1200 ZTE", 2], ["REAP-ROTEADOR TP-LINK C5 AC1200", 2], ["Outros modelos", 2]]}, "2026-09": {"ONT WIFI 5": [["ONU GPON - EG8041 X6-10 S/ VOIP", 1320], ["REAP-ONU GPON - EG8041 X6-10 S/ VOIP", 82], ["REAP-ONU GPON - EG8145V5-V2", 55], ["REAP-ONU HUAWEI -COMPLETA EG8145X6 VOIP", 39], ["ONU HUAWEI -COMPLETA EG8145X6 VOIP", 27], ["ONU GPON ZXHN F670L", 3], ["REAP- ONU GPON ZXHN F670L V9", 1]], "ONT WIFI 6": [["ONU WI-FI 6 DUAL BAND GPON VANTIVA", 4888], ["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000", 186], ["ONT ZTE GPON F6201B V9.3 WIFI6 AX3000", 104], ["REAP-ONU WI-FI 6 DUAL BAND GPON VANTIVA", 3],["Ajuste para o total do topo",-4]], "ROTEADOR WIFI 5": [["REAP-ROTEADOR AC1200 ZTE H199A", 380], ["ROTEADOR MESH ZTE H196A - WIFI AC1200", 105], ["REAP-ROTEADOR MESH ZTE H196A - WIFI AC1200", 53], ["ROTEADOR AC1200 MESH ZTE H199A", 9], ["REAP-ROTEADOR TP-LINK ARCHER C6 AC1200", 7], ["REAP-ROTEADOR AC PRO AC 1200 ZTE", 3], ["REAP-ROTEADOR TP-LINK C5 AC1200", 3], ["Outros modelos", 3],["Ajuste para o total do topo",3]]}},
-};
-/* Material retirado — Nordeste (SINAPSE · Retirados analítico, por data de baixa do protocolo). Jul e ago = planilha = Power BI.
-   Set: totais do Power BI (3.569); a planilha tem 26 a menos — a diferença aparece na lista como "Ajuste para o BI".
-   Roteador WiFi 5 + Rádio somam 183 no BI (sem separação no print): os 2 a mais foram para Roteador WiFi 5. */
-const MAT_RET_NE = {
-  cats: [
-    {k: "SEM INFORMACAO", c: "#7f8c8d"}, {k: "ROTEADOR WIFI 6", c: "#f2559b"}, {k: "ROTEADOR WIFI 5", c: "#29b6f6"},
-    {k: "RADIO", c: "#7b2cbf"}, {k: "ONU", c: "#c8102e"}, {k: "ONT WIFI 6", c: "#e3b505"}, {k: "ONT WIFI 5", c: "#1f9d3a"},
-  ],
-  meses: [
-    {k: "2026-07", t: "Julho", d: {"ONT WIFI 5": [0, 0, 969], "ONT WIFI 6": [0, 0, 1221], "ONU": [0, 0, 662], "RADIO": [0, 0, 27], "ROTEADOR WIFI 5": [0, 0, 198], "ROTEADOR WIFI 6": [0, 0, 651], "SEM INFORMACAO": [0, 0, 498]}},
-    {k: "2026-08", t: "Agosto", d: {"ONT WIFI 5": [0, 0, 816], "ONT WIFI 6": [0, 0, 983], "ONU": [0, 0, 543], "RADIO": [0, 0, 28], "ROTEADOR WIFI 5": [0, 0, 180], "ROTEADOR WIFI 6": [0, 0, 469], "SEM INFORMACAO": [0, 0, 393]}},
-    {k: "2026-09", t: "Setembro", d: {"ONT WIFI 5": [0, 0, 832], "ONT WIFI 6": [0, 0, 1034], "ONU": [0, 0, 585], "RADIO": [0, 0, 13], "ROTEADOR WIFI 5": [0, 0, 170], "ROTEADOR WIFI 6": [0, 0, 485], "SEM INFORMACAO": [0, 0, 450]}},
-  ],
-  jun: {tot: 4759, d: {"ONT WIFI 5": 1131, "ONT WIFI 6": 1429, "ONU": 663, "RADIO": 16, "ROTEADOR WIFI 5": 233, "ROTEADOR WIFI 6": 606, "SEM INFORMACAO": 681}},
-  mod: {"2026-07":{"ONT WIFI 5":[["RET-ONU AC 8145 - HUAWEI *",697],["RET-ONU GPON WIFI AC 1200MBPS 4 PORTAS FIBERHOME",252],["RET-ONU WI-FI HG6245D AC 750M",19],["REAP-ONU AC 8145 - HUAWEI *",1]],"ONT WIFI 6":[["RET-ONU G1426G-A WI-FI 6*",771],["RET-ONU ZTE GPON WIFI6 AX3000 F6600P",387],["RET-ONU AC 8145 X6 - HUAWEI*",27],["REAP-ONU ZTE GPON WIFI6 AX3000 F6600P",16],["REAP-ONU G1426G-A WI-FI 6*",13],["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",4],["RET-ONU GPON WI-FI AC 1200MBPS 2 PORTAS FIBERHOME 6145",2],["REAP-ONU GPON WI-FI AC 1200MBPS 2 PORTAS FIBERHOME 6145",1]],"ONU":[["RET-ONU BRIGDE AN5506-01 FIBERHOME",392],["RET-ONU HUAWEI EG8010H - BRIDGE",62],["RET-ONU 8121 - HW - HG8121H",61],["RET-ONU HUAWEI HG8010H - BRIDGE",37],["RET-ONU ROTEADA EG8141A5 HUAWEI",37],["RET-ONU HUAWEI HG8310M - BRIDGE",28],["RET-ONU DM985-100 DATACOM BRIGDE",24],["RET-ONU DM986-100 DATACOM BRIGDE",10],["RET-ONU BRIGDE HG8120H HUAWEI",6],["REAP-ONU BRIGDE AN5506-01 FIBERHOME",3],["RET-ONT ZTE F601V7.0 BRIGDE",2]],"RADIO":[["RET-RADIO FORCE 130 CAMBIUM",14],["RET-RADIO WIRELESS 5GHZ 5AMIMO",10],["REAP-RADIO WIRELESS 5GHZ 5AMIMO",1],["RET-RADIO DIGITAL S/FIO 5GHZ 5A-20",1],["RET-RADIO CAMBIUM E 190 5GHZ ANT INT CB ENERG",1]],"ROTEADOR WIFI 5":[["RET-ROTEADOR EC220-G5 AC1200",129],["RET-ROTEADOR ARCHER AC1200 C5W",42],["RET-ROTEADOR WIRELESS ACTION RG 1200",20],["RET-ONT SMART WIFI WA8021V5 *",7]],"ROTEADOR WIFI 6":[["RET-WS7001-AX2 - HW - HOME GATEWAY WS7001-40-2B MARKET",350],["RET-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",210],["RET-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",79],["REAP-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",5],["REAP-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",5],["REAP-WS7001-AX2 - HW - HOME GATEWAY WS7001-40-2B MARKET",2]],"SEM INFORMACAO":[["RET-ONT WIFIBER AX1800",63],["RET-ONU DATACOM DM986-204",31],["RET-ONU R1",27],["RET-ROTEADOR ARCHER C20 750M TP-LINK",21],["RET-ONU INTELBRAS 110B",18],["RET-ONU DM985-424 DATACOM",16],["RET-ROTEADOR AC 1200 MR30G",13],["RET-ROTEADOR WIRELESS ACTION RF 1200",13],["RET-ONU HUAWEI HG8010C - BRIDGE",10],["RET-ONU INTELBRAS AX1800",10],["RET-ROTEADOR WIRELESS INTELBRAS GF 1200",10],["RET-ROTEADOR N 300M TL-WR840N",9],["RET-ROTEADOR TP LINK WR840N",9],["RET-ROTEADOR TP LINK WR849N",8],["RET-ONU RE880 MULTILASER",8],["RET-ONT HG6145 - AX 3.000*",8],["RET-ONU DM986-DATACOM",8],["RET-ONU FIBERHOME HG6145F3",8],["RET-ONU GONU002 STARVIX",7],["RET-ROTEADOR TP LINK WR820N",7],["RET-ROTEADOR TP-LINK XPON GIGABIT DE 1 PORTA XZ000-G7",6],["RET-ONU HUAWEI HG8145V5",6],["RET-ONU HUAWEI HS8545M5",6],["RET-ROTEADOR WS7001-AX2 WS7001-40-2B",6],["RET-ZTE ONT ZXHNF670L",6],["RET-ONU BRIDGE ZTE ZXHN F601",6],["RET-ONU GW24 AC",6],["RET-ONU GPON WIFI AC1200 F670L V9.0",5],["RET-ROTEADOR N 300M TL-WR849N",5],["RET-ROTEADOR TP LINK EX 141",5],["REAP-ONU 110GB INTELBRAS",4],["RET-NOKIA G - 140WC",4],["RET-ONU GPON BRIDGE 1GE MULTILASER RE709",4],["RET-ONT WIFIBER 1200R INTELBRAS",4],["RET-ROTEADOR MONT. 1200AC - MODELO GWR-120 0AC",4],["RET-ONU STAVIX MP-G100Z",4],["RET-ONU G-2426G-A-ONU COM 4 PORTAS GE2 PORTAS FXS",3],["RET-ONU GPON WIFI AC1200 ZTE",3],["RET-ONU DATACOM DM985-102",3],["RET-ONU 110GB INTELBRAS",3],["RET-ONU BRIGDE HW01N",3],["RET-ROTEADOR INTELBRAS - KLR 301",3],["RET-WS5200 - HW - HOME GATEWAY WS5200-21 3GE LAN/1GE W",3],["RET-ROTEADOR MULTILASER RE018 WIRELESS DUAL BAND AC120",3],["RET-ONU XPON HIBIRDA - GOLDENTEC",3],["RET-ONU WIFI HUAWEI HG8245 (AC)",3],["RET-ROTEADOR DIGITAL S/ FIO 5GHZ 20DBI - WOM AC MAX",3],["RET-ROTEADOR WIRELESS N 300MBPS MW301R",3],["RET-ROTEADOR TPLINK TLWR829N",3],["RET-ROTEADOR MERCUSYS AC1200",3],["RET-ONU HUAWEI V2801SGA - ROUTER AC PORTA GB",3],["RET-XZ000-G7(BR) 1-PORT GIGABIT XPON TERMINAL",2],["RET-ROTEADOR WIRELESS WI-FI W6 1500 INTELBRAS 4 ANTENA",2],["RET-ONU STAVIX GONUMINI1",2],["RET-RADIO INTELBRAS WOM 5000I 5GHZ",2],["RET-ROTEADOR WIRELESS W5-1200F",2],["RET-ROTEADOR WIRELESS 150MBPS RE047 - MULTILASER",2],["RET-ONU HG8546M",2],["RET-ONU INTELBRAS 121AC",2],["REAP-ONU R1",2],["RET-ONT GPON INTELBRAS WIFIBER 121 AC",2],["RET-ONU GPON WIFI NOKIA C.MOB G-140W-MD",2],["RET-ONU FIBERHOME AN5506-04",2],["RET-ROTEADOR INTELBRAS WIFIBER 120 AC",2],["RET-ROTEADOR TP LINK TL WR740N",2],["REAP-ONU INTELBRAS 110B",1],["REAP-ONU DATACOM DM986-204",1],["RET-MODEM ROTEADOR GM620 GPON",1],["REAP-RADIO APC 5A-20",1],["REAP-ROTEADOR AC 1200 MR30G",1],["REAP-ROTEADOR WS7001-AX2 WS7001-40-2B",1],["RET-CIANET MODELO ONT CTS 2702B",1],["RET-ECHOLIFE HG8010 HUAWEI",1],["RET-ONU GPON MODELO 2F-FG1GB - BRIGDE",1],["RET-ONU GPON GB01 BRA",1],["RET-ONU GPON MULTILASER BRIDGE 1GE RE880",1],["RET-ONU DM986-416 DATACOM",1],["RET-ONU FD511EW-X",1],["RET-ONU BRIDGE MULTILASER RE780",1],["RET-ONU BRIDGE MULTILASER RE956SA",1],["RET-ONU CHINA MOBILE 240W",1],["RET-MODEM ONT GATEWAY EG8145V5 GPO",1],["RET-INTELBRAS RF - RF 301K",1],["RET-ONU HS8546V",1],["RET-ONU HUAWEI EG8010M",1],["RET-ONU TX-6610 TPLINK",1],["RET-ONU H5410WA",1],["RET-ONU INTELBRAS 110 BRIGDE",1],["RET-ONU ONT PRO",1],["RET-ROTEADOR INTELBRAS WRN 150",1],["RET-ROTEADOR INTELBRAS W5 1200 GS",1],["RET-ROTEADOR INTELBRAS MODELO IWR 1000N",1],["RET-ROTEADOR CHINA MOBILE HG8546V5",1],["RET-ROTEADOR MULTILASER RE163V",1],["RET-ROTEADOR TL-WR720N 150M TP-LINK",1],["RET-ROTEADOR TENDA N300",1],["RET-ROTEADOR MULTILASER 150MBPS MODELO: RE057",1],["RET-ROTEADOR TP-LINK ARCHER C60",1],["RET-ROTEADOR N MERCUSYS MW305R",1],["RET-ROTEADOR WIRELESS 2 ANTENAS 300MBPS MULTILASER RE1",1],["RET-ROTEADOR WIRELESS AC1200 GIGABIT MULTILASER RE015",1],["RET-ROTEADOR WIRELESS GREATEK 300MBPS GWR-300N",1],["RET-ROTEADOR WRN 240 SLIM INTELBRAS",1],["RET-ROUTEADOR TP-LINK WI-FI 6 AX1800 - EX220",1],["RET-XPON ONU FD600-511G-HZ670",1]]},"2026-08":{"ONT WIFI 5":[["RET-ONU AC 8145 - HUAWEI *",569],["RET-ONU GPON WIFI AC 1200MBPS 4 PORTAS FIBERHOME",226],["RET-ONU WI-FI HG6245D AC 750M",18],["REAP-ONU AC 8145 - HUAWEI *",2],["REAP-ONU GPON WIFI AC 1200MBPS 4 PORTAS FIBERHOME",1]],"ONT WIFI 6":[["RET-ONU G1426G-A WI-FI 6*",601],["RET-ONU ZTE GPON WIFI6 AX3000 F6600P",315],["RET-ONU AC 8145 X6 - HUAWEI*",17],["RET-ONT VANTIVA FGA225CSKB",16],["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",10],["RET-ONU GPON WI-FI AC 1200MBPS 2 PORTAS FIBERHOME 6145",9],["REAP-ONU ZTE GPON WIFI6 AX3000 F6600P",6],["REAP-ONU G1426G-A WI-FI 6*",5],["REAP-ONT VANTIVA FGA225CSKB",3],["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000",1]],"ONU":[["RET-ONU BRIGDE AN5506-01 FIBERHOME",310],["RET-ONU HUAWEI EG8010H - BRIDGE",60],["RET-ONU 8121 - HW - HG8121H",52],["RET-ONU ROTEADA EG8141A5 HUAWEI",42],["RET-ONU HUAWEI HG8010H - BRIDGE",27],["RET-ONU HUAWEI HG8310M - BRIDGE",21],["RET-ONU DM985-100 DATACOM BRIGDE",12],["RET-ONU DM986-100 DATACOM BRIGDE",10],["RET-ONU BRIGDE HG8120H HUAWEI",8],["REAP-ONU BRIGDE AN5506-01 FIBERHOME",1]],"RADIO":[["RET-RADIO WIRELESS 5GHZ 5AMIMO",10],["RET-RADIO FORCE 130 CAMBIUM",8],["REAP-RADIO WIRELESS 5GHZ 5AMIMO",5],["RET-RADIO DIGITAL S/FIO 5GHZ 5A-20",2],["RET-RADIO CAMBIUM E 190 5GHZ ANT INT CB ENERG",2],["REAP-RADIO DIGITAL S/FIO 5GHZ 5A-20",1]],"ROTEADOR WIFI 5":[["RET-ROTEADOR EC220-G5 AC1200",110],["RET-ROTEADOR ARCHER AC1200 C5W",34],["RET-ROTEADOR WIRELESS ACTION RG 1200",27],["RET-ONT SMART WIFI WA8021V5 *",9]],"ROTEADOR WIFI 6":[["RET-WS7001-AX2 - HW - HOME GATEWAY WS7001-40-2B MARKET",263],["RET-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",145],["RET-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",53],["REAP-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",5],["REAP-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",3]],"SEM INFORMACAO":[["RET-ONT WIFIBER AX1800",34],["RET-ONU DATACOM DM986-204",26],["RET-ONU INTELBRAS 110B",22],["RET-ONU R1",21],["RET-ROTEADOR ARCHER C20 750M TP-LINK",17],["RET-ROTEADOR AC 1200 MR30G",16],["RET-ONU DM985-424 DATACOM",14],["RET-ONU GPON WIFI AC1200 F670L V9.0",13],["RET-ROTEADOR WIRELESS ACTION RF 1200",10],["RET-ZTE ONT ZXHNF670L",8],["RET-ROTEADOR TP LINK AC 1200 ARCHER C50",8],["RET-ROTEADOR WIRELESS INTELBRAS GF 1200",8],["RET-ROTEADOR WS7001-AX2 WS7001-40-2B",8],["RET-ONU RE880 MULTILASER",7],["RET-ROTEADOR TP LINK WR840N",7],["RET-ONU FIBERHOME HG6145F3",7],["RET-ONT HG6145 - AX 3.000*",7],["RET-ONU STAVIX GONUMINI1",6],["RET-ONU HUAWEI HG8010C - BRIDGE",6],["RET-ROTEADOR N 300M TL-WR840N",6],["RET-ROTEADOR TP LINK WR849N",6],["RET-ONU DM986-DATACOM",5],["RET-ONU 110GB INTELBRAS",5],["RET-ONU INTELBRAS 121AC",5],["RET-INTELBRAS RF - RF 301K",4],["RET-FIBERHOME MODELO AN5506-02-FG(GIGANTE)",4],["RET-ONU HUAWEI HS8545M5",4],["RET-ONU HUAWEI EG8010M",4],["RET-ROTEADOR N 300M TL-WR849N",4],["RET-ROTEADOR TPLINK TLWR829N",4],["RET-ROTEADOR TP-LINK XPON GIGABIT DE 1 PORTA XZ000-G7",4],["RET-MODEM ONT GATEWAY EG8145V5 GPO",4],["RET-ONU GONU002 STARVIX",4],["RET-ONU INTELBRAS 110 BRIGDE",3],["RET-ROTEADOR TP LINK WR820N",3],["RET-ROTEADOR MONT. 1200AC - MODELO GWR-120 0AC",3],["RET-ROTEADOR DIGITAL S/ FIO 5GHZ 20DBI - WOM AC MAX",3],["RET-ROTEADOR WIRELESS W5-1200F",3],["RET-ROTEADOR TP LINK EX 141",3],["RET-ONT WIFIBER 1200R INTELBRAS",2],["RET-ONU DATACOM DM985-102",2],["RET-WS5200 - HW - HOME GATEWAY WS5200-21 3GE LAN/1GE W",2],["RET-ROTEADOR WIRELESS WI-FI W6 1500 INTELBRAS 4 ANTENA",2],["RET-ROTEADOR INTELBRAS WIFIBER 120 AC",2],["RET-ROTEADOR WRN 240 SLIM INTELBRAS",2],["RET-ROTEADOR N MERCUSYS MW305R",2],["RET-ONU SUMEC SM 16101",2],["RET-ONU HUAWEI HS8545M5 2.4",2],["RET-ROTEADOR MULTILASER RE018 WIRELESS DUAL BAND AC120",2],["RET-ONU STAVIX MP-G100Z",2],["RET-ONU H5410WA",2],["RET-ONU GPON MULTILASER BRIDGE 1GE RE880",2],["RET-ONT GPON INTELBRAS WIFIBER 121 AC",2],["RET-RADIO INTELBRAS WOM 5000I 5GHZ",2],["RET-ONU HUAWEI HG8145V5",2],["RET-ONU GW24 AC",2],["REAP-ONU HUAWEI HG8010C - BRIDGE",1],["RET-ONU GPON BRIDGE 1GE MULTILASER RE709",1],["RET-ONU G-2426G-A-ONU COM 4 PORTAS GE2 PORTAS FXS",1],["RET-ONU DM986-416 DATACOM",1],["RET-ONU FD600-511G-HZ670 CDATA",1],["RET-ONU BRIGDE HW01N",1],["RET-ONU - AN5506-04-FA",1],["RET-ONU BRIDGE ZTE ZXHN F601",1],["REAP-ROTEADOR DIGITAL S/ FIO 5GHZ 20DBI - WOM AC MAX",1],["REAP-ONT WIFIBER AX1800",1],["RET-ANTENA OUTDOOR INTELBRAS APC 5A-90 5GHZ 18DBI 2X2",1],["RET-ONU GPON GB01 BRA",1],["RET-ONU GPON WIFI AC1200 ZTE",1],["RET-ONU GPON WIFI NOKIA C.MOB G-140W-MD",1],["RET-ONU INTELBRAS 142NW",1],["RET-ONU WIFI HUAWEI HG8326R (N)",1],["RET-ONU INTELBRAS 121W",1],["RET-ROTEADOR INTELBRAS W5 1200 GS",1],["RET-ROTEADOR D-LINK DIR-610",1],["RET-ONUXPON WIFI AC 4GE GT - GOLDENTEC",1],["RET-ROTEADOR AC1200 4 ANTENAS IPV6",1],["RET-ONU WIFI HUAWEI HG8245 (AC)",1],["RET-ROTEADOR MIKROTIK HEX S RB760IGS",1],["RET-ROTEADOR INTELBRAS WI-FI 6 AX 1500 DUAL BAND RX 15",1],["RET-ROTEADOR MULTILASER 150MBPS MODELO: RE057",1],["RET-ROTEADOR TL-WR720N 150M TP-LINK",1],["RET-ROTEADOR MERCUSYS AC1200",1],["RET-ROTEADOR WIRELESS DUALBAND AC 1200 MBPS C/ 04 ANTE",1],["RET-ROTEADOR WI-FI KEO KLR-300N",1],["RET-ROTEADOR TP-LINK TL-WR845N",1],["RET-ROTEADOR WIRELESS AC1200 GIGABIT MULTILASER RE015",1],["RET-ROTEADOR WIRELESS 2 ANTENAS 300MBPS MULTILASER RE1",1],["RET-ROUTEADOR TP-LINK WI-FI 6 AX1800 - EX220",1]]},"2026-09":{"ONT WIFI 5":[["RET-ONU AC 8145 - HUAWEI *",590],["RET-ONU GPON WIFI AC 1200MBPS 4 PORTAS FIBERHOME",220],["RET-ONU WI-FI HG6245D AC 750M",9],["REAP-ONU AC 8145 - HUAWEI *",7],["Ajuste para o BI (sem detalhe na planilha)",6]],"ONT WIFI 6":[["RET-ONU G1426G-A WI-FI 6*",560],["RET-ONU ZTE GPON WIFI6 AX3000 F6600P",339],["RET-ONT VANTIVA FGA225CSKB",65],["REAP-ONU ZTE GPON WIFI6 AX3000 F6600P",18],["REAP-ONU G1426G-A WI-FI 6*",15],["RET-ONU AC 8145 X6 - HUAWEI*",13],["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",11],["RET-ONU GPON WI-FI AC 1200MBPS 2 PORTAS FIBERHOME 6145",9],["Ajuste para o BI (sem detalhe na planilha)",4]],"ONU":[["RET-ONU BRIGDE AN5506-01 FIBERHOME",294],["RET-ONU HUAWEI EG8010H - BRIDGE",90],["RET-ONU 8121 - HW - HG8121H",64],["RET-ONU ROTEADA EG8141A5 HUAWEI",45],["RET-ONU HUAWEI HG8310M - BRIDGE",32],["RET-ONU HUAWEI HG8010H - BRIDGE",19],["RET-ONU DM985-100 DATACOM BRIGDE",16],["RET-ONU DM986-100 DATACOM BRIGDE",10],["RET-ONU BRIGDE HG8120H HUAWEI",10],["RET-ONT ZTE F601V7.0 BRIGDE",1],["REAP-ONU BRIGDE AN5506-01 FIBERHOME",1],["Ajuste para o BI (sem detalhe na planilha)",3]],"RADIO":[["RET-RADIO FORCE 130 CAMBIUM",8],["REAP-RADIO WIRELESS 5GHZ 5AMIMO",2],["REAP-RADIO DIGITAL S/FIO 5GHZ 5A-20",1],["RET-RADIO CAMBIUM E 190 5GHZ ANT INT CB ENERG",1],["RET-RADIO DIGITAL S/FIO 5GHZ 5A-20",1]],"ROTEADOR WIFI 5":[["RET-ROTEADOR EC220-G5 AC1200",113],["RET-ROTEADOR ARCHER AC1200 C5W",27],["RET-ROTEADOR WIRELESS ACTION RG 1200",21],["RET-ONT SMART WIFI WA8021V5 *",7],["Ajuste para o BI (sem detalhe na planilha)",2]],"ROTEADOR WIFI 6":[["RET-WS7001-AX2 - HW - HOME GATEWAY WS7001-40-2B MARKET",244],["RET-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",144],["RET-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",83],["REAP-AX3S - MARKET 4GE WAN/ LAN 11AX 2X2 5G*",7],["REAP-ROT MESH ZTE H3601PE (ANT. EXTERNAS) - W6 AX3000",4],["Ajuste para o BI (sem detalhe na planilha)",3]],"SEM INFORMACAO":[["RET-ONT WIFIBER AX1800",39],["RET-ONU R1",30],["RET-ONU INTELBRAS 110B",23],["RET-ROTEADOR ARCHER C20 750M TP-LINK",21],["RET-ONU DATACOM DM986-204",21],["RET-ONU HUAWEI HG8145V5",14],["RET-ONU DM985-424 DATACOM",10],["RET-ONU INTELBRAS 110 BRIGDE",10],["RET-ONU RE880 MULTILASER",9],["RET-ONU HUAWEI HG8010C - BRIDGE",9],["RET-ROTEADOR TP LINK WR849N",9],["RET-INTELBRAS RF - RF 301K",8],["RET-ROTEADOR WIRELESS INTELBRAS GF 1200",8],["RET-ONT HG6145 - AX 3.000*",7],["RET-ONU 110GB INTELBRAS",7],["RET-ROTEADOR WIRELESS ACTION RF 1200",7],["RET-ROTEADOR MERCUSYS AC1200",7],["RET-MODEM ONT GATEWAY EG8145V5 GPO",7],["RET-ONU HUAWEI HS8545M5",7],["RET-ROTEADOR N 300M TL-WR840N",6],["RET-ROTEADOR AC 1200 MR30G",6],["RET-ONU INTELBRAS AX1800",6],["RET-ROTEADOR TP LINK WR840N",6],["RET-ONU DM986-DATACOM",6],["RET-ONT WIFIBER 1200R INTELBRAS",6],["RET-ONU GONU002 STARVIX",6],["RET-ROTEADOR TP LINK WR820N",6],["RET-ONU 110 INTELBRAS HIBRIDA 1 PORTA GIGABIT EPON GPO",5],["RET-ROTEADOR N 300M TL-WR849N",5],["RET-ONU FIBERHOME HG6145F3",5],["RET-ZTE ONT ZXHNF670L",5],["RET-ROTEADOR TPLINK TLWR829N",5],["RET-ONU GPON WIFI AC1200 F670L V9.0",4],["RET-ONU BRIDGE ZTE ZXHN F601",4],["RET-XZ000-G7(BR) 1-PORT GIGABIT XPON TERMINAL",4],["RET-ROTEADOR TP LINK AC 1200 ARCHER C50",4],["RET-ONU GW24 AC",4],["RET-ROTEADOR TP LINK EX 141",4],["RET-ROTEADOR WIRELESS W5-1200F",3],["RET-ROTEADOR MONT. 1200AC - MODELO GWR-120 0AC",3],["RET-ROTEADOR TP-LINK XC220-G3V",3],["RET-ROTEADOR TL-WR720N 150M TP-LINK",3],["RET-ONU HUAWEI EG8010M",3],["RET-ONU HG8546M",3],["RET-ONU BRIGDE HW01N",3],["RET-ONU G-2426G-A-ONU COM 4 PORTAS GE2 PORTAS FXS",3],["RET-ONT GPON INTELBRAS WIFIBER 121 AC",3],["RET-ROTEADOR WS7001-AX2 WS7001-40-2B",3],["RET-ONU INTELBRAS 121AC",3],["RET-ONU GPON WIFI AC1200 ZTE",2],["RET-ROTEADOR INTELBRAS WI-FI 6 AX 1500 DUAL BAND RX 15",2],["RET-ROTEADOR TENDA N300",2],["RET-ROTEADOR WI-FI KEO KLR-300N",2],["RET-ROTEADOR WIRELESS WI-FI W6 1500 INTELBRAS 4 ANTENA",2],["RET-ROTEADOR AC1200 4 ANTENAS IPV6",2],["RET-ONU XZ000-G3 TPLINK",2],["RET-ROTEADOR DIGITAL S/ FIO 5GHZ 20DBI - WOM AC MAX",2],["RET-FIBERHOME MODELO AN5506-02-FG(GIGANTE)",2],["RET-ONT ZTE F670LV1.1.01",2],["RET-ONT GPON EG8145X6-10 - AX3000",2],["RET-ROTEADOR INTELBRAS W5 1200 GS",2],["RET-ROTEADOR GPON 2P GE 1P FXS WIFI - ONT121W",2],["RET-ONU XPON HIBIRDA - GOLDENTEC",2],["RET-ONU GPON WIFI AC G-140W-ME NOKIA",1],["RET-ONU GPON GB01 BRA",1],["RET-ONU GPON MULTILASER BRIDGE 1GE RE880",1],["RET-ONU FIBERHOME AN5506-04",1],["RET-ONU DM986-416 DATACOM",1],["RET-NOKIA G - 140WC",1],["RET-ONT VSOL V2801SGB",1],["RET-GREATEK ROTEADOR WIRELESS 300N",1],["RET-ANTENA OUTDOOR INTELBRAS APC 5A-90 5GHZ 18DBI 2X2",1],["REAP-ONU INTELBRAS 110B",1],["RET-ONU GPON G-140W-C",1],["RET-ONU HS8546V",1],["RET-ONU GPON ZTE ZXHN F673A V2",1],["RET-ONU GPON WIFI NOKIA C.MOB G-140W-MD",1],["RET-ONU HUAWEI HS8545M5 2.4",1],["RET-ROTEADOR AX2S WS7000 V2",1],["RET-RADIO UBIQUIT POWER BEAM N5-300",1],["RET-ONU STAVIX MP-G100Z",1],["RET-ONU TX-6610 TPLINK",1],["RET-ONU INTELBRAS 142NW",1],["RET-ONU H5410WA",1],["RET-ONU HUAWEI V2801SGA - ROUTER AC PORTA GB",1],["RET-ROTEADOR INTELBRAS WIFIBER 120 AC",1],["RET-ROTEADOR MULTILASER RE170",1],["RET-ROTEADOR MIKROTIK HEX S RB760IGS",1],["RET-ROTEADOR MULTILASER RE018 WIRELESS DUAL BAND AC120",1],["RET-ROTEADOR MULTILASER RE163V",1],["RET-ROTEADOR WIRELESS AC1200 GIGABIT MULTILASER RE015",1],["RET-ROTEADOR TP-LINK XPON GIGABIT DE 1 PORTA XZ000-G7",1],["RET-ROTEADOR WIRELESS N 150 MBPS",1],["RET-ROTEADOR WRN 240 SLIM INTELBRAS",1],["Ajuste para o BI (sem detalhe na planilha)",8]]}},
-};
-/* Material retirado — Sul/Sudeste (SINAPSE · Retirados analítico, 3 arquivos: jul, ago, set; por data de baixa do protocolo).
-   Inclui INVENTARIO-CLIENTES (contrato 1001), como no Power BI. Sem junho nos arquivos: a variação de julho fica "–". */
-const MAT_RET_SS = {
-  cats: [
-    {k: "CHIP MOVEL", c: "#a8a29e"}, {k: "SEM INFORMACAO", c: "#7f8c8d"}, {k: "ROTEADOR WIFI 6", c: "#f2559b"}, {k: "ROTEADOR WIFI 5", c: "#29b6f6"},
-    {k: "RADIO", c: "#7b2cbf"}, {k: "ONU", c: "#c8102e"}, {k: "ONT WIFI 6", c: "#e3b505"}, {k: "ONT WIFI 5", c: "#1f9d3a"}, {k: "OBSOLETO", c: "#111827"},
-  ],
-  meses: [
-    {k: "2026-07", t: "Julho", d: {"OBSOLETO": [0, 0, 1267], "ONT WIFI 5": [0, 0, 676], "ONT WIFI 6": [0, 0, 374], "ONU": [0, 0, 868], "RADIO": [0, 0, 1], "ROTEADOR WIFI 5": [0, 0, 1433], "ROTEADOR WIFI 6": [0, 0, 39], "SEM INFORMACAO": [0, 0, 694]}},
-    {k: "2026-08", t: "Agosto", d: {"CHIP MOVEL": [0, 0, 1], "OBSOLETO": [0, 0, 1066], "ONT WIFI 5": [0, 0, 564], "ONT WIFI 6": [0, 0, 462], "ONU": [0, 0, 853], "ROTEADOR WIFI 5": [0, 0, 1407], "ROTEADOR WIFI 6": [0, 0, 39], "SEM INFORMACAO": [0, 0, 580]}},
-    {k: "2026-09", t: "Setembro", d: {"OBSOLETO": [0, 0, 978], "ONT WIFI 5": [0, 0, 520], "ONT WIFI 6": [0, 0, 495], "ONU": [0, 0, 825], "ROTEADOR WIFI 5": [0, 0, 1271], "ROTEADOR WIFI 6": [0, 0, 37], "SEM INFORMACAO": [0, 0, 499]}},
-  ],
-  jun: {tot: null, d: {}},
-  mod: {"2026-07":{"OBSOLETO":[["RET-ONU XPON 1GE",159],["RET-ONU HUAWEI - BRIDGE EG8120L",122],["RET-ROTEADOR INTELBRAS ACTION RG 1200",113],["RET-ONU ZYXEL PMG2005-T20B/T20D",82],["RET-ROTEADOR D-LINK DIR-842 - AC1200MBPS",62],["RET-ONU G-1425 G-B NOKIA",62],["RET-ROTEADOR GREATEK GWR 1200 AC",52],["RET-ONU GPON WIFI ZTE F660",49],["RET-PO - ONU GPON BRIDGE ZTE F601V7.0",42],["RET-ONU FIBERHOME AN5506-02-B",42],["RET-ROTEADOR TP-LINK AC750 C20",39],["RET-ONU NOKIA GPON G-120-E 1FE+1FXS",32],["RET-ROTEADOR HUAWEI",32],["RET-ONU INTELBRAS 110B",29],["RET-ONU ZTE GPON ONT /// ZXHN F612",27],["RET-ROTEADOR D-LINK REUSO",22],["RET-ONU FIBERHOME HG6143D GPON WIFI AC",20],["RET-ROTEADOR MERCUSYS GIGABIT DUAL BAND AC1200 - AC12G",18],["RET-ONU NOKIA G-140W-H",17],["RET-ONU ONT MAXFIBER 1200G",16],["RET-ONU GPON NOKIA BRIDGE G-010P-G",15],["REAP-ONU HUAWEI - BRIDGE EG8120L",15],["RET-ONT INTELBRAS GPON 121W",15],["RET-ROTEADOR GREATEK 300 MBPS",12],["RET-ROTEADOR ZTE H198A",12],["RET-ROTEADOR WIRELESS MERCUSYS MR30G AC1200 DUAL BAND",12],["RET-ONU GPON FIBERHOME HG6245D",12],["RET-ONU FIBERHOME AN5506-01-A1",10],["RET-PO - ONU NEXT FIBER NXT4380GZ GPON",10],["RET-ONU DATACOM DM986-100",8],["RET-ONT DUAL BAND AC1200 XPON (BRIDGE/PPOE) - CHIP ZTE",7],["RET-ONU XPON STOVIX MP-6421R",7],["REAP-ONU G-1425 G-B NOKIA",5],["RET-PO - ROTEADOR MULTILASER PRO AC1200 IPV6",5],["RET-ONU HUAWEI EG8010H",5],["RET-MERCUSYS MW301",4],["RET-ONT NOKIA G-0425G-C",4],["REAP-ONU ZYXEL PMG2005-T20B/T20D",4],["RET-ONU XPON NXT43815 NEXT FIBER",4],["RET-ONU GPON FIBERHOME HG 6010A MINI",3],["REA-ROTEADOR INTELBRAS ACTION RG 1200",3],["RET-ROTEADOR TP-LINK WR849N",3],["RET-ONU THINK - 1P",3],["REAP-ROTEADOR ZTE H198A",3],["RET-ONU GPON NOKIA G-240W-F - 2 ANTENAS - 2.4GHZ",3],["RET-ONU FIBERHOME 02-FG",3],["RET-ROTEADOR TP-LINK WR820N",2],["RET-ONU HR01 CONNECT - CIANET",2],["REAP-ROT MERCUSYS GIGABIT DUAL BAND AC1200 AC12G-REUSO",2],["RET-ONU CONNECT 381",2],["REAP-ONU FIBERHOME AN5506-02-B",2],["REAP-ONU XPON 1GE",2],["REAP-ONU XPON STOVIX MP-6421R",2],["REAP-ONU FIBERHOME AN5506-01-A1",2],["RET-ROTEADOR MULTILASER RE172 300MBPS",2],["RET-ONU PHYHOME FHR2100G2B",2],["RET-ROTEADOR INTELBRAS W51200F 4750077",2],["RET-MULTILASER PRO RE880",2],["REAP-ONT DUAL BAND AC1200 XPON (BRIDGE/PPOE) - CHIP ZTE",1],["REAP-ONT NOKIA G-0425G-C",1],["REAP-ONU FIBERHOME AN5506 - 04",1],["REAP-ONU NOKIA GPON G-120-E 1FE+1FXS",1],["REAP-ONU HUAWEI EG8010H",1],["REAP-PO - ROTEADOR TP-LINK WR840N",1],["REAP-ROTEADOR GREATEK GWR 1200 AC",1],["RET-MAX PRINT 300 3A",1],["RET-ONT GPON PHYHOME P20 AC1200",1],["RET-ONU ANSS06-04-FG FIBERHOME",1],["RET-ONU FIBERHOME 01-B",1],["RET-ONU INTELBRAS 110 2 PORTAS",1],["RET-ONU GPON TP-LINK TX 6610",1],["RET-ONU-GPON AN5506-01AMINI",1],["RET-ONU THINK 1P670D EPON/GPON",1],["RET-PO - ROTEADOR TP-LINK WR840N",1],["RET-PO - ROTEADOR TP-LINK C20 AC750",1],["RET-ROT MERCUSYS GIGABIT DUAL BAND AC1200 AC12G-REUSO",1],["RET-ROTEADOR WI-FI 6 DUAL BAND AX1800",1]],"ONT WIFI 5":[["RET-ONU HUAWEI EG8145V5 V2",394],["RET-ONU HUAWEI -COMPLETA AC8145 X6 EG8145X6",132],["RET- ONU GPON ZXHN F670L V9",55],["REAP-ONU GPON - EG8041 X6-10 S/ VOIP",28],["RET-ONU NOKIA G-240W-G",20],["RET-ONU GPON - EG8145V5-V2",17],["REAP-ONU HUAWEI -COMPLETA EG8145X6 VOIP",8],["RET-ONU HUAWEI COMPLETA ECHOLIFE EG",8],["RET-ONU HUAWEI GPON HG8245Q2 WI-FI (DUAL BAND)",6],["REAP-ONU GPON - EG8145V5-V2",4],["REAP- ONU GPON ZXHN F670L V9",3],["REAP-ONU NOKIA G-240W-G",1]],"ONT WIFI 6":[["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",344],["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000",13],["RET-ONU-HUAWEI-WIFI - OPTIXSTAR EG8145X6",13],["RET-ONU GPON 4GE WIFI MESH IW 3DBI NOKIA BRANCA",3],["RET-ONU WI-FI 6 DUAL BAND GPON VANTIVA",1]],"ONU":[["RET-ONU GPON BRIDGE ZTE F60",860],["REAP-ONU GPON BRIDGE ZTE F60",7],["RET-ONU 1GE XPON (BRIDGE/PPOE) - CHIP ZTE",1]],"RADIO":[["REAP-UBIQUITI LITEBEAM M5 23DBI/23BR 5GHZ",1]],"ROTEADOR WIFI 5":[["RET-ROTEADOR AC1200 ZTE H199A",1011],["RET-ROTEADOR TP-LINK C5 AC1200",100],["RET-ROTEADOR TP-LINK ARCHER C6 AC1200",96],["RET-ROTEADOR HUAWEI WS700 V2",83],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200",76],["REAP-ROTEADOR AC1200 ZTE H199A",20],["RET-ROTEADOR AC PRO AC 1200 ZTE",13],["REAP-ROTEADOR TP-LINK ARCHER C6 AC1200",8],["REAP-ROTEADOR TP-LINK C5 AC1200",8],["RET-ROTEADOR HUAWEI WIFI WS5200",7],["RET-ROTEADOR AC1200 GIGABIT ZTE",3],["RET-ROTEADOR AC1200 GIGABIT ZTE REUSO",3],["REAP-ROTEADOR ZTE ZT199",2],["REAP-ROTEADOR HUAWEI WS700 V2",1],["REAP-ROTEADOR MESH ZTE H196A - WIFI AC1200",1],["REAP-ROTEADOR AC PRO AC 1200 ZTE",1]],"ROTEADOR WIFI 6":[["RET-ROTEADOR HUAWEI WS7001",33],["RET-ROTEADOR WIFI 6 TP LINK AX 1800",6]],"SEM INFORMACAO":[["RET-ONU HUAWEI - BRIDGE EG8120L",190],["RET-SSKY MODEM BANDA LARGA",185],["RET-ONU FIBERHOME AN5506-02-B",167],["RET-ONU FIBERHOME AN5506-01-A1",77],["RET-ROTEADOR ZTE ZT199",31],["RET-ONU GPON BRIDGE ZTE F60",13],["RET-ONU ZYXEL PMG2005-T20B/T20D",3],["RET-ONU FIBERHOME AN5506 - 04",3],["RET-MAX PRINT 300 2A",3],["RET-ANTENA SXT LITE5 AC",2],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200",2],["RET-PO - ROTEADOR TP-LINK WR840N",2],["RET-ANTENA SXT SQ5 LITE",2],["RET-FIBERHOME HG6145D2",2],["REAP-ANTENA AIR GRID M5 HP",1],["REAP-ONU PHYHOME FHR2100G2B",1],["RET-ANTENA UBIQUITI AIRGRID M5 27DBI",1],["RET-CHAVE CANHÃO N15",1],["RET-ONT GPON TENDA G103 V3.0",1],["RET-EQUIPAMENTO",1],["RET-ONU EPON FD101HC",1],["RET-ONU GPON CIANET GB01 V2",1],["RET-ONU GPON EG8145V5 V2 S C-APC 4GE 1POT",1],["RET-ONU PHYHOME",1],["RET-SWITH 8 PORTAS 101/100/1000 LS 1008G TP-LINK",1],["RET-SXT LITE 5 R2 L3 MIKROTIK REDONDA",1]]},"2026-08":{"CHIP MOVEL":[["RET-CHIP SKY",1]],"OBSOLETO":[["RET-ONU XPON 1GE",129],["RET-ONU HUAWEI - BRIDGE EG8120L",99],["RET-ROTEADOR INTELBRAS ACTION RG 1200",83],["RET-ONU ZYXEL PMG2005-T20B/T20D",78],["RET-ONU G-1425 G-B NOKIA",64],["RET-PO - ONU GPON BRIDGE ZTE F601V7.0",51],["RET-ROTEADOR D-LINK DIR-842 - AC1200MBPS",43],["RET-ONU GPON WIFI ZTE F660",36],["RET-ROTEADOR GREATEK GWR 1200 AC",32],["RET-ROTEADOR HUAWEI",31],["RET-ONU FIBERHOME AN5506-02-B",30],["RET-ONU NOKIA G-140W-H",29],["RET-ONU NOKIA GPON G-120-E 1FE+1FXS",27],["RET-ROTEADOR MERCUSYS GIGABIT DUAL BAND AC1200 - AC12G",24],["RET-ROTEADOR TP-LINK AC750 C20",23],["RET-ONU ZTE GPON ONT /// ZXHN F612",19],["RET-ONU ONT MAXFIBER 1200G",17],["RET-ONU FIBERHOME HG6143D GPON WIFI AC",15],["RET-ONU INTELBRAS 110B",12],["RET-PO - ONU NEXT FIBER NXT4380GZ GPON",11],["RET-ONU DATACOM DM986-100",11],["RET-ROTEADOR ZTE H198A",10],["RET-ONU GPON FIBERHOME HG6245D",9],["RET-ROTEADOR GREATEK 300 MBPS",9],["RET-ROTEADOR D-LINK REUSO",9],["RET-ONU GPON NOKIA BRIDGE G-010P-G",9],["REAP-ONU HUAWEI - BRIDGE EG8120L",9],["RET-ONT INTELBRAS GPON 121W",8],["RET-ROTEADOR WIRELESS MERCUSYS MR30G AC1200 DUAL BAND",7],["RET-ONU GPON NOKIA G-240W-F - 2 ANTENAS - 2.4GHZ",7],["RET-ONU XPON STOVIX MP-6421R",7],["REA-ROTEADOR INTELBRAS ACTION RG 1200",6],["RET-ONU INTELBRAS 110 2 PORTAS",6],["REAP-ONU G-1425 G-B NOKIA",5],["RET-ONU FIBERHOME AN5506-01-A1",5],["RET-PO - ROTEADOR MULTILASER PRO AC1200 IPV6",4],["RET-ONU HR01 CONNECT - CIANET",4],["REAP-ONU NOKIA GPON G-120-E 1FE+1FXS",4],["RET-ROTEADOR WIRELESS AC 1200MBPS REUSO",4],["RET-ONU PHYHOME FHR2100G2B",4],["REAP-ONU FIBERHOME AN5506-01-A1",4],["RET-ROTEADOR TP-LINK WR820N",4],["REAP-ONT INTELBRAS GPON 121W",3],["REAP-ONU FIBERHOME AN5506 - 04",3],["REAP-ONU GPON NOKIA G-240W-F - 2 ANTENAS - 2.4GHZ",3],["REAP-ONU FIBERHOME AN5506-02-B",3],["RET-ROTEADOR MULTILASER RE172 300MBPS",3],["RET-ONU HUAWEI EG8010H",3],["RET-ONU CONNECT 381",3],["RET-ROT MERCUSYS GIGABIT DUAL BAND AC1200 AC12G-REUSO",3],["REAP-ROTEADOR D-LINK DIR-842 - AC1200MBPS",3],["REAP-ONT NOKIA G-0425G-C",2],["REAP-ONU DATACOM DM986-100",2],["REAP-ONU GPON NOKIA BRIDGE G-010P-G",2],["RET-ONU FIBERHOME AN5506 - 04",2],["RET-ROTEADOR TP-LINK WR849N",2],["RET-PO - ROTEADOR TP-LINK WR840N",2],["RET-ONT NOKIA G-0425G-C",2],["REAP-ONU NEXT FIBER NXT4380GZ GPON",2],["REAP-ROTEADOR MERCUSYS GIGABIT DUAL BAND AC1200 - AC12G",2],["REAP-ROTEADOR TP-LINK AC750 C20",2],["REAP-ONU XPON STOVIX MP-6421R",2],["RET-ONU GPON FIBERHOME HG 6010A MINI",2],["RET-ONT DUAL BAND AC1200 XPON (BRIDGE/PPOE) - CHIP ZTE",2],["RET-ROTEADOR TENDA C5 AC1200MBPS 4 ANTENAS",2],["REAP-MERCUSYS MW301",1],["REAP-ONU HUAWEI EG8010H",1],["REAP-ONT DUAL BAND AC1200 XPON (BRIDGE/PPOE) - CHIP ZTE",1],["REAP-ROTEADOR ZTE H198A",1],["REAP-ROTEADOR GREATEK GWR 1200 AC",1],["RET-ONU GPON STAVIX MP-G100R1",1],["RET-ONU GPON STAVIX GONU002",1],["RET-ONT GPON PHYHOME P20 AC1200",1],["RET-ONU ANSS06-04-FG FIBERHOME",1],["RET-ONU VS PRETA REDONDA",1],["RET-ONU THINK - 1P",1],["RET-ROTEADOR HUAWEI WS318N - WIFI HUAWEI",1],["RET-ROTEADOR TENDA C10 AC1200 4 ANTENAS",1]],"ONT WIFI 5":[["RET-ONU HUAWEI EG8145V5 V2",288],["RET-ONU HUAWEI -COMPLETA AC8145 X6 EG8145X6",101],["RET- ONU GPON ZXHN F670L V9",87],["REAP-ONU GPON - EG8041 X6-10 S/ VOIP",24],["RET-ONU GPON - EG8145V5-V2",15],["RET-ONU NOKIA G-240W-G",13],["REAP-ONU GPON - EG8145V5-V2",10],["RET-ONU HUAWEI COMPLETA ECHOLIFE EG",9],["REAP- ONU GPON ZXHN F670L V9",7],["RET-ONU HUAWEI GPON HG8245Q2 WI-FI (DUAL BAND)",6],["REAP-ONU HUAWEI -COMPLETA EG8145X6 VOIP",3],["REAP-ONU NOKIA G-240W-G",1]],"ONT WIFI 6":[["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",385],["RET-ONU WI-FI 6 DUAL BAND GPON VANTIVA",45],["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000",16],["RET-ONU-HUAWEI-WIFI - OPTIXSTAR EG8145X6",12],["RET-ONU GPON 4GE WIFI MESH IW 3DBI NOKIA BRANCA",4]],"ONU":[["RET-ONU GPON BRIDGE ZTE F60",838],["REAP-ONU GPON BRIDGE ZTE F60",15]],"ROTEADOR WIFI 5":[["RET-ROTEADOR AC1200 ZTE H199A",1017],["RET-ROTEADOR TP-LINK ARCHER C6 AC1200",104],["RET-ROTEADOR HUAWEI WS700 V2",85],["RET-ROTEADOR TP-LINK C5 AC1200",79],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200",69],["REAP-ROTEADOR AC1200 ZTE H199A",24],["RET-ROTEADOR AC PRO AC 1200 ZTE",8],["RET-ROTEADOR HUAWEI WIFI WS5200",6],["REAP-ROTEADOR HUAWEI WS700 V2",4],["REAP-ROTEADOR MESH ZTE H196A - WIFI AC1200",3],["REAP-ROTEADOR TP-LINK C5 AC1200",2],["RET-ROTEADOR AC1200 GIGABIT ZTE REUSO",2],["RET-ROTEADOR AC1200 GIGABIT ZTE",2],["REAP-ROTEADOR TP-LINK ARCHER C6 AC1200",1],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200 MBPS",1]],"ROTEADOR WIFI 6":[["RET-ROTEADOR HUAWEI WS7001",26],["RET-ROTEADOR WIFI 6 TP LINK AX 1800",9],["REAP-ROTEADOR HUAWEI WS7001",4]],"SEM INFORMACAO":[["RET-ONU HUAWEI - BRIDGE EG8120L",199],["RET-ONU FIBERHOME AN5506-02-B",115],["RET-SSKY MODEM BANDA LARGA",104],["RET-ONU FIBERHOME AN5506-01-A1",52],["RET-ONU GPON BRIDGE ZTE F60",34],["RET-ROTEADOR ZTE ZT199",25],["RET-ONU ZYXEL PMG2005-T20B/T20D",18],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200",6],["RET-ONU FIBERHOME AN5506 - 04",4],["RET-CHAVE CANHÃO N15",4],["RET-PO - ROTEADOR TP-LINK WR840N",3],["RET-MAX PRINT 300 2A",2],["RET-GRANDSTREAM HT802",2],["RET-ONU CIANET CTS2702",2],["RET-ONU PHYHOME",2],["RET-MULTILASER PRO RE880",1],["REAP-ONU PHYHOME FHR2100G2B",1],["REAP-ROTEADOR INTELBRAS ACTION RG 1200",1],["RET-ANTENA LHG XL HP5",1],["RET-ONU GPON EG8145V5 V2 S C-APC 4GE 1POT",1],["RET-RADIO CAMBIUM CNPILOT E700 ENTERPRISE OUTDOOR",1],["RET-ROTEADOR D-LINK DIR-611",1],["RET-ROTEADOR TENDA C8 AC1200 4 ANTENAS",1]]},"2026-09":{"OBSOLETO":[["RET-ONU XPON 1GE",92],["RET-ROTEADOR INTELBRAS ACTION RG 1200",82],["RET-ONU ZYXEL PMG2005-T20B/T20D",65],["RET-ROTEADOR HUAWEI",56],["RET-ONU HUAWEI - BRIDGE EG8120L",50],["RET-ONU CIANET CTS2702",47],["RET-ROTEADOR GREATEK GWR 1200 AC",45],["RET-ONU G-1425 G-B NOKIA",44],["RET-ONU CONNECT 381",40],["RET-ONU GPON WIFI ZTE F660",35],["RET-ROTEADOR D-LINK DIR-842 - AC1200MBPS",33],["RET-ONU FIBERHOME AN5506-02-B",29],["RET-ONU INTELBRAS 110B",28],["RET-ROTEADOR TP-LINK AC750 C20",24],["RET-ONU NOKIA GPON G-120-E 1FE+1FXS",22],["RET-ONU FIBERHOME AN5506-01-A1",22],["RET-ROTEADOR MERCUSYS GIGABIT DUAL BAND AC1200 - AC12G",22],["RET-ONU DATACOM DM986-100",20],["RET-ONU FIBERHOME HG6143D GPON WIFI AC",19],["RET-PO - ONU NEXT FIBER NXT4380GZ GPON",18],["RET-ROTEADOR GREATEK 300 MBPS",16],["RET-ONU NOKIA G-140W-H",16],["RET-PO - ONU GPON BRIDGE ZTE F601V7.0",14],["RET-ONU ZTE GPON ONT /// ZXHN F612",12],["RET-ONU GPON FIBERHOME HG6245D",10],["RET-ROTEADOR ZTE H198A",9],["RET-ONU ONT MAXFIBER 1200G",8],["RET-ROTEADOR WIRELESS MERCUSYS MR30G AC1200 DUAL BAND",8],["RET-ONU XPON STOVIX MP-6421R",7],["RET-ONT NOKIA G-0425G-C",7],["RET-ONT INTELBRAS GPON 121W",6],["RET-ONU GPON NOKIA BRIDGE G-010P-G",6],["RET-ROTEADOR D-LINK REUSO",6],["RET-ONU INTELBRAS 110 2 PORTAS",5],["RET-ROTEADOR TP-LINK WR820N",5],["RET-ONU FIBERHOME AN5506 - 04",4],["RET-ONU THINK - 1P",4],["RET-ONU GPON NOKIA G-240W-F - 2 ANTENAS - 2.4GHZ",3],["RET-ONU HUAWEI EG8010H",3],["RET-ONU HR01 CONNECT - CIANET",3],["RET-ONU ANSS06-04-FG FIBERHOME",2],["RET-MAX PRINT 300 3A",2],["REAP-ROTEADOR GREATEK GWR 1200 AC",2],["REAP-ONU GPON WIFI ZTE F660",2],["REAP-ONU FIBERHOME AN5506-02-B",2],["RET-ONU THINK 1P670D EPON/GPON",2],["RET-ROTEADOR WI-FI 6 DUAL BAND AX1800",2],["RET-ROTEADOR MULTILASER RE172 300MBPS",2],["RET-ROTEADOR TENDA C10 AC1200 4 ANTENAS",2],["RET-ONU FIBERHOME 02-FG",1],["REAP-ROTEADOR TP-LINK AC750 C20",1],["REAP-ONU GPON NOKIA G-240W-F - 2 ANTENAS - 2.4GHZ",1],["REAP-ONU DATACOM DM986-100",1],["REAP-ROTEADOR MERCUSYS GIGABIT DUAL BAND AC1200 - AC12G",1],["REAP-ONU HUAWEI - BRIDGE EG8120L",1],["RET-MERCUSYS MW301",1],["RET-ONU FIBERHOME 01-B",1],["RET-ROT MERCUSYS GIGABIT DUAL BAND AC1200 AC12G-REUSO",1],["RET-PO - ROTEADOR MULTILASER PRO AC1200 IPV6",1],["RET-ONU THINK 1 PORTA GE",1],["RET-ONU PHYHOME FHR2100G2B",1],["RET-PO - ROTEADOR TP-LINK C20 AC750",1],["RET-ROTEADOR INTELBRAS W51200F 4750077",1],["RET-ROTEADOR TP-LINK WR849N",1]],"ONT WIFI 5":[["RET-ONU HUAWEI EG8145V5 V2",330],["RET- ONU GPON ZXHN F670L V9",82],["RET-ONU HUAWEI -COMPLETA AC8145 X6 EG8145X6",80],["RET-ONU NOKIA G-240W-G",16],["RET-ONU HUAWEI COMPLETA ECHOLIFE EG",4],["RET-ONU GPON - EG8145V5-V2",3],["REAP-ONU GPON - EG8145V5-V2",2],["RET-ONU HUAWEI GPON HG8245Q2 WI-FI (DUAL BAND)",2],["REAP-ONU GPON - EG8041 X6-10 S/ VOIP",1]],"ONT WIFI 6":[["RET-ONT GPON F6201B V9.3 WIFI6 AX3000",385],["RET-ONU WI-FI 6 DUAL BAND GPON VANTIVA",107],["REAP-ONT GPON F6201B V9.3 WIFI6 AX3000",1],["REAP-ONU WI-FI 6 DUAL BAND GPON VANTIVA",1],["RET-ONU-HUAWEI-WIFI - OPTIXSTAR EG8145X6",1]],"ONU":[["RET-ONU GPON BRIDGE ZTE F60",824],["RET-UBIQUITI FIBER LOCO UF - LOCO ONU GPON 01 PORTA",1]],"ROTEADOR WIFI 5":[["RET-ROTEADOR AC1200 ZTE H199A",923],["RET-ROTEADOR TP-LINK ARCHER C6 AC1200",98],["RET-ROTEADOR TP-LINK C5 AC1200",87],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200",71],["RET-ROTEADOR HUAWEI WS700 V2",60],["RET-ROTEADOR HUAWEI WIFI WS5200",13],["RET-ROTEADOR AC PRO AC 1200 ZTE",8],["RET-ROTEADOR AC1200 GIGABIT ZTE",4],["REAP-ROTEADOR HUAWEI WS700 V2",2],["RET-ROTEADOR AC1200 GIGABIT ZTE REUSO",2],["REAP-ROTEADOR AC PRO AC 1200 ZTE",1],["REAP-ROTEADOR AC1200 ZTE H199A",1],["RET-ROTEADOR MESH ZTE H196A - WIFI AC1200 MBPS",1]],"ROTEADOR WIFI 6":[["RET-ROTEADOR HUAWEI WS7001",32],["REAP-ROTEADOR HUAWEI WS7001",2],["RET-ROTEADOR WIFI 6 TP LINK AX 1800",2],["RET-ROTEADOR TP-LINK AX1500",1]],"SEM INFORMACAO":[["RET-ONU HUAWEI - BRIDGE EG8120L",173],["RET-ONU FIBERHOME AN5506-02-B",112],["RET-SSKY MODEM BANDA LARGA",96],["RET-ONU FIBERHOME AN5506-01-A1",71],["RET-ANTENA SXT SQ5 LITE",8],["RET-ONU ZYXEL PMG2005-T20B/T20D",8],["RET-ONU GPON BRIDGE ZTE F60",4],["RET-ROTEADOR ZTE ZT199",4],["RET-MAX PRINT 300 2A",3],["RET-PO - ROTEADOR TP-LINK WR840N",2],["REAP-ONU PHYHOME FHR2100G2B",2],["RET-ONU FIBERHOME AN5506 - 04",2],["RET-CHAVE CANHÃO N15",2],["RET-ATA LINKSYS CISCO SPA2102",2],["RET-ONU CIANET CTS2702",2],["RET-ONU HUAWEI 245H",2],["RET-FIBERHOME HG6145D2",1],["RET-ANTENA UBIQUITI AIRGRID M5 23DBI",1],["RET-LHG 5ND 27 DBI MIKROTIK",1],["RET-ROTEADOR D-LINK DIR-611",1],["RET-ROTEADOR TENDA C8 AC1200 4 ANTENAS",1],["RET-ROTEADOR GIGA ZYXEL EMG3524-T10A",1]]}},
-};
-const MAT_REG = {ne: {t: "Nordeste", dados: MAT_APL, tipo: "aplicado"}, ss: {t: "Sul/Sudeste", dados: MAT_APL_SS, tipo: "aplicado"},
-  neRet: {t: "Nordeste", dados: MAT_RET_NE, tipo: "retirado"}, ssRet: {t: "Sul/Sudeste", dados: MAT_RET_SS, tipo: "retirado"}};
+/* ===== Material aplicado e retirado por tecnologia: material.js (gerado por atualizar_material.py) =====
+   Cada bloco: {t: região, tipo, cats: [tecnologias, de baixo p/ cima], meses: [{k, t, d: {tec: [novo, reaproveitado, outro]}}], mod: {mês: {tec: [[modelo, qtd]]}}} */
+const MAT = window.DADOS_MATERIAL || {meta: {meses: []}};
+const MAT_REG = Object.fromEntries(Object.entries(MAT).filter(([k]) => k !== "meta")
+  .map(([k, b]) => [k, {t: b.t, tipo: b.tipo, dados: {cats: b.cats.map(c => ({k: c, c: "#9AA0A8"})), meses: b.meses, mod: b.mod || {}, jun: {d: {}}}}]));
 /* Cores das tecnologias (dessaturadas, legíveis no tema claro e no escuro) — mudar aqui muda em todos os gráficos */
 const CAT_COR = {"ONT WIFI 6": "#7C93F0", "ONT WIFI 5": "#5FA39A", "ROTEADOR WIFI 6": "#9C86C9", "ROTEADOR WIFI 5": "#C49A5A",
   "ONU": "#D9847A", "RADIO": "#6FA8C7", "CHIP MOVEL": "#B5A27A", "SEM INFORMACAO": "#6B7079", "DEMAIS TECNOLOGIAS": "#9AA0A8", "OBSOLETO": "#4A4F57"};
@@ -1112,7 +915,8 @@ const MatApl = {
   props: {reg: {type: String, required: true}},
   setup(props) {
     const R = MAT_REG[props.reg], D = R.dados;
-    const W = 220, X0 = 50, GAP = (1000 - 2 * X0 - 3 * W) / 2, TOP = 40, BASE = 1000;
+    const N = Math.max(1, D.meses.length), W = N >= 3 ? 220 : N === 2 ? 260 : 300;
+    const GAP = N > 1 ? (1000 - 2 * 50 - N * W) / (N - 1) : 0, X0 = N > 1 ? 50 : (1000 - W) / 2, TOP = 40, BASE = 1000;
     const pct2 = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
     const sel = ref(null);
     const meses = D.meses.map(m => {
@@ -1120,7 +924,8 @@ const MatApl = {
       return {...m, q, tot: sum(Object.keys(m.d).map(q))};
     });
     /* escala fixa (não muda ao ocultar tecnologias) com linhas a cada 2,5 mil */
-    const PASSO = 2500, maxT = Math.ceil(Math.max(...meses.map(m => m.tot)) * 1.04 / PASSO) * PASSO;
+    const maxBruto = Math.max(1, ...meses.map(m => m.tot)), PASSO = maxBruto > 5000 ? 2500 : maxBruto > 2000 ? 1000 : 500;
+    const maxT = Math.ceil(maxBruto * 1.04 / PASSO) * PASSO;
     const yOf = v => BASE - v / maxT * (BASE - TOP);
     const ticks = Array.from({length: maxT / PASSO + 1}, (_, k) => ({v: k * PASSO, y: yOf(k * PASSO), l: k ? String(k * PASSO / 1000).replace(".", ",") + " mil" : "0"}));
     const ocultas = ref([]);
@@ -1148,13 +953,13 @@ const MatApl = {
     const hover = (e, i) => { const box = e.currentTarget.ownerSVGElement.closest(".ma-plot").getBoundingClientRect(), m = cols.value[i];
       hov.value = {t: m.t, tot: m.tot, segs: m.segs.slice().reverse(), x: e.clientX - box.left, y: e.clientY - box.top, esq: i === cols.value.length - 1}; };
     const legenda = D.cats.slice().reverse().filter(c => meses.some(m => m.q(c.k)));
-    const prevQ = (i, k) => i > 0 ? (meses[i - 1].q(k) || null) : (D.jun.d[k] ?? null);
+    const prevQ = (i, k) => i > 0 ? (meses[i - 1].q(k) || null) : null;   /* sem mês anterior nos dados: "–" */
     const det = computed(() => { if (!sel.value) return null; const {i, k} = sel.value, m = cols.value[i], s = m.segs.find(z => z.k === k), c = m.d[k];
       if (!s) return null;
       const pq = prevQ(i, k), mid = (s.y0 + s.y1) / 2 / 10;
       /* card ao lado da coluna clicada (à direita nas duas primeiras, à esquerda na última) */
       const fr = v => `calc(46px + (100% - 46px) * ${v / 1000})`; /* 46px = coluna do eixo Y */
-      const pos = i < 2 ? {left: `calc(${fr(m.x + W).slice(5, -1)} + 10px)`} : {right: `calc((100% - 46px) * ${(1000 - m.x) / 1000} + 10px)`};
+      const pos = i < cols.value.length - 1 || cols.value.length === 1 ? {left: `calc(${fr(m.x + W).slice(5, -1)} + 10px)`} : {right: `calc((100% - 46px) * ${(1000 - m.x) / 1000} + 10px)`};
       pos.top = `clamp(0px, calc(${mid}% - 150px), calc(100% - 300px))`;
       return {k, t: m.t, c: s.c, q: s.q, n: c[0], r: c[1], p: s.q / meses[i].tot, var: pq ? s.q / pq - 1 : null, pos, mods: (D.mod && D.mod[m.k] && D.mod[m.k][k]) || null}; });
     const pick = (i, k) => { hov.value = null; sel.value = sel.value && sel.value.i === i && sel.value.k === k ? null : {i, k}; };
@@ -1169,8 +974,6 @@ const MatApl = {
   },
 };
 
-/* mês da triagem (conversão CM), que pode ser anterior ao dos aplicados */
-const CONV_MES = (typeof CONV !== "undefined" && CONV && CONV.meta && CONV.meta.periodo) || "";
 const KpiStrip = {
   template: `<section class="kpis" aria-live="polite">
       <div v-for="g in groups" :key="g.t" class="kg" :class="g.cls">
@@ -1196,10 +999,6 @@ const KpiStrip = {
       if (geral) { e.n += fo.n || 0; e.r += fo.r || 0; e.t += fo.t || 0; e.o = (e.o || 0) + (fo.o || 0); e.cid += fo.cid || 0; }
       const apl = e.n + e.r;
       const pn = apl ? e.n / apl : null, pr = apl ? e.r / apl : null;
-      /* Testados = retirados que passaram pela triagem (conversão RET) */
-      const ts = {n: 0, r: 0};
-      if (typeof CONV !== "undefined" && CONV) (store.f.hub ? [store.f.hub] : Object.keys(CONV.hubs).filter(h => !store.f.reg || REG(h) === store.f.reg)).forEach(h => {
-        const v = CONV.hubs[h] || []; ts.n += sum(v); ts.r += v[0] || 0; });
       return [
         {t: "Campo: aplicação e retirada", x: `Equipamentos com N° de série · ${EQ.meta.periodo}`, cls: "eq", items: [
           {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados", c: "var(--navy)", i: KPI_ICO.total, w: "big",
@@ -1207,8 +1006,7 @@ const KpiStrip = {
               ...(e.o ? [{t: "Obsoletos (fora da conta)", q: 0, c: "#94a3b8", p: nf0.format(e.o)}] : [])] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
-          {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret, w: "half"},
-          {k: "test", l: "Equipamentos testados", v: nf0.format(ts.n), p: ts.n ? ts.r / ts.n : null, s: `${ts.n ? pct.format(ts.r / ts.n) : "–"} aprovados como reaproveitados` + (CONV_MES && CONV_MES !== EQ.meta.periodo ? ` · dados de ${MES_EXT[CONV_MES.slice(0, 3)] || CONV_MES}` : ""), c: "var(--c-reap)", i: KPI_ICO.test, w: "half"},
+          {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
         ]},
       ];
     });
@@ -1936,11 +1734,11 @@ const MovChart = {
   },
 };
 
-const MAT_ORD = ["ne", "ss", "neRet", "ssRet"];
+const MAT_ORD = ["ne", "ss", "no", "neRet", "ssRet", "noRet"].filter(k => MAT_REG[k]);
 const MatSec = {
   components: {MatApl, SafeBlock},
   template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }} · Power BI</span><b>Material aplicado e retirado</b></div>
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }} · SINAPSE</span><b>Material aplicado e retirado</b></div>
         <div class="mf-acts" v-if="opts.length">
           <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
           <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
@@ -1952,7 +1750,7 @@ const MatSec = {
           <span class="mf-cta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
       </div>
-      <div v-else class="ma-vazio"><b>Sem dados para o Norte</b><span>Ainda não há dados de material aplicado ou retirado para a região Norte.</span></div>
+      <div v-else class="ma-vazio"><b>Sem dados para esta seleção</b><span>Não há material aplicado ou retirado desta região no período.</span></div>
     </section>
     <safe-block v-for="r in vis" :key="r" nome="o material"><mat-apl :reg="r"></mat-apl></safe-block>`,
   setup() {
@@ -1965,14 +1763,14 @@ const MatSec = {
     const vis = computed(() => MAT_ORD.filter(k => sel.value.includes(k) && opts.value.some(o => o.k === k)));
     const tog = k => { sel.value = sel.value.includes(k) ? sel.value.filter(x => x !== k) : [...sel.value, k]; };
     const todos = () => { sel.value = opts.value.map(o => o.k); };
-    const ms = MAT_APL.meses.map(m => m.t), mesesTxt = ms.length > 1 ? `${ms[0]} a ${ms[ms.length - 1].toLowerCase()}` : (ms[0] || "");
+    const ms = MAT.meta.meses || [], mesesTxt = ms.length > 1 ? `${ms[0]} a ${ms[ms.length - 1].toLowerCase()}` : (ms[0] || "");
     return {sel, opts, vis, tog, todos, nf0, mesesTxt};
   },
 };
 
 /* --------------------------------- app -------------------------------- */
 createApp({
-  components: {SideNav, TopBar, CobStats, KpiStrip, MatApl, MatSec, MovChart, TestCat, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
+  components: {SideNav, TopBar, CobStats, KpiStrip, MatApl, MatSec, MovChart, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
   template: `<div class="shell" :class="{mini}">
       <div class="main-col">
         <top-bar></top-bar>
@@ -1985,7 +1783,7 @@ createApp({
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Equipamentos em campo</h2>
           <safe-block nome="os equipamentos em campo"><kpi-strip></kpi-strip>
             <apl-cat v-if="verApl"></apl-cat>
-            <test-cat v-if="verTest"></test-cat></safe-block>
+            </safe-block>
           <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material</h2>
           <div class="ma-sec">
@@ -2006,7 +1804,7 @@ createApp({
         if ((window.innerHeight + window.scrollY) >= document.body.scrollHeight - 4) cur = SECOES[SECOES.length - 1].id;
         ativo.value = cur; }, {passive: true});
     });
-    return {mini, ativo, toggleMini, toast: computed(() => store.toast), verTest: computed(() => store.metric === "test" && !!CONV && !!CONV.reapCat),
+    return {mini, ativo, toggleMini, toast: computed(() => store.toast), 
       verApl: computed(() => store.metric === "total" && !!(EQ.meta.categorias || []).length),
       /* região escolhida no topo (ou pelo almoxarifado): Nordeste em cima, Sul/Sudeste embaixo */
       /* material segue o filtro de região: Nordeste → aplicado + retirado NE; Sul/Sudeste → aplicado + retirado SS;

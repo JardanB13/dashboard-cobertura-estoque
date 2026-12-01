@@ -195,6 +195,11 @@ def main(args):
         ap = cv[(cv["para"] == "REAP") & cv["hub"].notna()].copy()
         saida["reapCat"] = {h: {c: int(n) for c, n in g["cat"].value_counts().items()} for h, g in ap.groupby("hub")}
         print("   reaproveitados por categoria:", ap["cat"].value_counts().to_dict())
+    # RM/DM vindos do atualizar_rmdm.py (relatório próprio) têm prioridade: não sobrescreve
+    try:
+        atual = carregar_js("conversao.js")
+        if atual.get("docsMeta"): saida["docs"], saida["docsMeta"] = atual["docs"], atual["docsMeta"]
+    except (FileNotFoundError, ValueError): pass
     (RAIZ / "conversao.js").write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_CONVERSAO = "
                                        + json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     tot = lambda d, n: [sum(v[i] for v in d.values()) for i in range(n)]

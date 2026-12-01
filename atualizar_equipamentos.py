@@ -89,9 +89,8 @@ def ler(xlsx):
     df.columns = [str(c).strip() for c in df.columns]
     return df, periodo_txt
 
-def main(arquivos, cat_xlsx=None):
-    ref_cat = ler_categorias(cat_xlsx) if cat_xlsx else None
-    cob = carregar_js("cobertura.js")
+def montar_uf_de(cob):
+    """Função linha -> UF da cidade (regras no topo do arquivo). Usada também pelo atualizar_material.py."""
     hubs = {chave(h["nome"]): h for h in cob["hubs"]}
     cid_hub = {}                                   # (hub_id, cidade) -> UF
     cid_uf = {}                                    # cidade -> {UFs}
@@ -112,6 +111,16 @@ def main(arquivos, cat_xlsx=None):
             ufs = cid_uf.get(c, set())
             return next(iter(ufs)) if len(ufs) == 1 else UF_PROJETO[proj]
         return UF_CONTRATO.get(str(row["Contrato"])[-1])
+    return uf_de
+
+# Norte operacional: estados do Norte + área do almoxarifado de Varjota (CE, PI, MA)
+N_UF = ("AC", "AM", "AP", "PA", "RO", "RR", "TO", "CE", "PI", "MA")
+regiao_uf = lambda uf: "ss" if uf in ("SP", "PR", "MG") else "no" if uf in N_UF else "ne"
+
+def main(arquivos, cat_xlsx=None):
+    ref_cat = ler_categorias(cat_xlsx) if cat_xlsx else None
+    cob = carregar_js("cobertura.js")
+    uf_de = montar_uf_de(cob)
 
     partes, periodos = [], []
     for xlsx in arquivos:
@@ -163,9 +172,7 @@ def main(arquivos, cat_xlsx=None):
         if not v["o"]: v.pop("o")      # só grava "o" (obsoletos aplicados) onde houver
     no_mapa = {k: v for k, v in cid.items() if k in mapa}
     fora = [v for k, v in cid.items() if k not in mapa and (v["n"] or v["r"] or v["t"] or v.get("o"))]
-    # Norte operacional: estados do Norte + área do almoxarifado de Varjota (CE, PI, MA)
-    N_UF = ("AC", "AM", "AP", "PA", "RO", "RR", "TO", "CE", "PI", "MA")
-    reg = lambda k: "ss" if k.split("|")[-1] in ("SP", "PR", "MG") else "no" if k.split("|")[-1] in N_UF else "ne"
+    reg = lambda k: regiao_uf(k.split("|")[-1])
     soma = lambda vs: {"cid": len(vs), "n": sum(v["n"] for v in vs), "r": sum(v["r"] for v in vs), "t": sum(v["t"] for v in vs), "o": sum(v.get("o", 0) for v in vs)}
     fora_reg = {g: soma([v for k, v in cid.items() if k not in mapa and (v["n"] or v["r"] or v["t"] or v.get("o")) and reg(k) == g]) for g in ("no", "ne", "ss")}
     def soma_cat(vs):

@@ -24,6 +24,12 @@ python atualizar_equipamentos.py "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminh
 python atualizar_conversao.py "C:\caminho\Movimentacao_Nordeste.xlsx" "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminho\Movimentacao_Sul.xlsx" "C:\caminho\Aplicados_Sul_Sudeste.xlsx" --categorias "C:\caminho\DE_PARA.xlsx"
 ```
 
+Gráficos de material aplicado e retirado por tecnologia (mesmas planilhas de aplicados + DE PARA):
+
+    python atualizar_material.py "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminho\Aplicados_Sul_Norte.xlsx" --categorias "C:\caminho\DE_PARA.xlsx"
+
+Grava `material.js` (só totais por região, tecnologia e modelo).
+
 RM e DM do mês (relatório "Saldo de saídas RM/DM - Analítico", um ou mais arquivos):
 
     python atualizar_rmdm.py "C:\caminho\RM-DM_Nordeste.xlsx" "C:\caminho\RM-DM_Sul_Norte.xlsx"
@@ -31,7 +37,7 @@ RM e DM do mês (relatório "Saldo de saídas RM/DM - Analítico", um ou mais ar
 Só contratos de operação (OP…); conta documentos distintos de requisição (RM) e devolução (DM) por região
 e grava em `conversao.js` (campos `docs` e `docsMeta`), sem mexer na triagem.
 
-Depois suba `equipamentos.js` e `conversao.js` (Add file → Upload files → Commit changes). O site atualiza sozinho em ~1 minuto.
+Depois suba `equipamentos.js`, `material.js` e `conversao.js` (Add file → Upload files → Commit changes). O site atualiza sozinho em ~1 minuto.
 
 **Nunca suba as planilhas do SINAPSE**: elas têm nome e CPF/CNPJ de clientes. O `.gitignore` bloqueia `.xlsx`/`.csv`, e os scripts gravam no site apenas totais por cidade/almoxarifado.
 
