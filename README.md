@@ -24,6 +24,16 @@ python atualizar_equipamentos.py "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminh
 python atualizar_conversao.py "C:\caminho\Movimentacao_Nordeste.xlsx" "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminho\Movimentacao_Sul.xlsx" "C:\caminho\Aplicados_Sul_Sudeste.xlsx" --categorias "C:\caminho\DE_PARA.xlsx"
 ```
 
+Vários meses no painel (filtro de mês no topo): cada script grava só o mês dos dados e mantém os outros
+em `equipamentos.js`, `material.js` e `conversao.js` (RM/DM em `docsMes`).
+
+Mês a partir dos relatórios **ANALÍTICO** (CSV: APLICADOS ANALÍTICO + REQUISIÇÃO ANALÍTICO):
+
+    python atualizar_analitico.py --regiao ne APLICADOS_NE.csv --regiao ss APLICADOS_SS.csv --regiao no APLICADOS_NORTE.csv --requisicoes REQ_NE.csv REQ_SS.csv REQ_NORTE.csv --cidades EXTRATO1.xlsx EXTRATO2.xlsx
+
+Esses CSVs não têm cidade (vem do N° de série nos extratos SINAPSE de `--cidades`; sem a série, a sede do
+almoxarifado), nem retirados, nem documento de RM/DM: o mês mostra "equipamentos requisitados" (só RM).
+
 Gráficos de material aplicado e retirado por tecnologia (mesmas planilhas de aplicados + DE PARA):
 
     python atualizar_material.py "C:\caminho\Aplicados_Nordeste.xlsx" "C:\caminho\Aplicados_Sul_Norte.xlsx" --categorias "C:\caminho\DE_PARA.xlsx"

@@ -27,6 +27,31 @@ MESES_EXT = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Out
 ORDEM = ["OBSOLETO", "SEM INFORMACAO", "CHIP MOVEL", "RADIO", "ROTEADOR WIFI 5", "ROTEADOR WIFI 6", "ONU", "ONT WIFI 5", "ONT WIFI 6"]
 REG_T = {"ne": "Nordeste", "ss": "Sul/Sudeste", "no": "Norte"}
 
+def ordenar_cats(cats):
+    return [c for c in ORDEM if c in cats] + sorted(set(cats) - set(ORDEM))
+
+def mesclar(novos):
+    """Junta blocos {ne: {t, tipo, cats, meses: [{k, t, d}], mod: {k: ...}}, ...} ao material.js existente:
+    o mês (k = "AAAA-MM") que vier em `novos` substitui o mesmo mês do arquivo; os outros meses ficam."""
+    js = RAIZ / "material.js"; tudo = {}
+    if js.exists():
+        txt = js.read_text(encoding="utf-8"); tudo = json.loads(txt[txt.index("=") + 1:].strip().rstrip(";"))
+    tudo.pop("meta", None)
+    for k, b in novos.items():
+        if k == "meta": continue
+        alvo = tudo.setdefault(k, {"t": b["t"], "tipo": b["tipo"], "cats": [], "meses": [], "mod": {}})
+        ks = {m["k"] for m in b["meses"]}
+        alvo["meses"] = sorted([m for m in alvo["meses"] if m["k"] not in ks] + b["meses"], key=lambda m: m["k"])
+        alvo["mod"] = {**{m: v for m, v in alvo.get("mod", {}).items() if m not in ks}, **b.get("mod", {})}
+        alvo["cats"] = ordenar_cats(set(alvo["cats"]) | set(b["cats"]))
+    meses = sorted({(m["k"], m["t"]) for b in tudo.values() for m in b["meses"]})
+    saida = {"meta": {"meses": [t for _, t in meses], "chaves": [k for k, _ in meses],
+                      "fonte": "SINAPSE · Materiais Aplicados/Retirados · só operação, só serializados"},
+             **{k: tudo[k] for k in ("ne", "ss", "no", "neRet", "ssRet", "noRet") if k in tudo}}
+    js.write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_MATERIAL = "
+                  + json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return saida
+
 def main(arquivos, cat_xlsx):
     ref = ae.ler_categorias(cat_xlsx)
     uf_de = ae.montar_uf_de(ae.carregar_js("cobertura.js"))
@@ -56,7 +81,7 @@ def main(arquivos, cat_xlsx):
     def bloco(x, reg, tipo):
         x = x[(x["reg"] == reg) & (x["q"] > 0)]
         if x.empty: return None
-        cats = [c for c in ORDEM if c in set(x["Cat"])] + sorted(set(x["Cat"]) - set(ORDEM))
+        cats = ordenar_cats(set(x["Cat"]))
         col = []
         for m in principais:
             xm = x[x["mes"] == m]; d = {}
@@ -76,10 +101,10 @@ def main(arquivos, cat_xlsx):
         for tipo, x, k in (("aplicado", apl, reg), ("retirado", ret, reg + "Ret")):
             b = bloco(x, reg, tipo)
             if b: saida[k] = b
-    (RAIZ / "material.js").write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_MATERIAL = "
-                                      + json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(f"OK · {saida['meta']['periodo']} ({', '.join(saida['meta']['meses'])})")
-    for k, b in saida.items():
+    novos = saida
+    saida = mesclar(novos)
+    print(f"OK · {novos['meta']['periodo']} gravado · meses no arquivo: {', '.join(saida['meta']['meses'])}")
+    for k, b in novos.items():
         if k == "meta": continue
         tot = sum(sum(v) for m in b["meses"] for v in m["d"].values())
         print(f"   {b['tipo']:<9} {b['t']:<12} {tot:>6}  " + ", ".join(f"{c} {sum(sum(v) for m in b['meses'] for cc, v in m['d'].items() if cc == c)}" for c in reversed(b["cats"])))

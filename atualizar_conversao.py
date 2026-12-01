@@ -198,7 +198,7 @@ def main(args):
     # RM/DM vindos do atualizar_rmdm.py (relatório próprio) têm prioridade: não sobrescreve
     try:
         atual = carregar_js("conversao.js")
-        if atual.get("docsMeta"): saida["docs"], saida["docsMeta"] = atual["docs"], atual["docsMeta"]
+        if atual.get("docsMes"): saida["docsMes"] = atual["docsMes"]   # RM/DM por mês (atualizar_rmdm/analítico)
     except (FileNotFoundError, ValueError): pass
     (RAIZ / "conversao.js").write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_CONVERSAO = "
                                        + json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

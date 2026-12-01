@@ -12,7 +12,7 @@ Regras:
     "Devolução de Material" = DM — todos os materiais, como no mês anterior.
   - Região pelo projeto: almoxarifado do mapa (cobertura.js) contido no nome do projeto; senão pela lista
     de projetos do Norte/Sul abaixo; o resto é Nordeste. Os projetos resolvidos pelo padrão são listados.
-  - Grava em conversao.js só "docs" (por região) e "docsMeta" (período); o resto do arquivo não muda.
+  - Grava em conversao.js, em "docsMes" -> "AAAA-MM": {docs (por região), meta}; os outros meses e o resto do arquivo não mudam.
 """
 import json, re, sys, unicodedata
 from pathlib import Path
@@ -73,12 +73,13 @@ def main(arquivos):
     mes = df["dt"].dropna().dt.to_period("M").mode().iloc[0]
     conv_txt = (RAIZ / "conversao.js").read_text(encoding="utf-8")
     conv = json.loads(conv_txt[conv_txt.index("=") + 1:].strip().rstrip(";"))
-    conv["docs"] = docs
-    conv["docsMeta"] = {"periodo": f"{MESES[mes.month - 1]}/{mes.year}", "de": f"{df['dt'].min():%d/%m/%Y}", "ate": f"{df['dt'].max():%d/%m/%Y}",
-                        "fonte": "SINAPSE · Saldo de saídas RM/DM (analítico) · só contratos de operação"}
+    meta = {"periodo": f"{MESES[mes.month - 1]}/{mes.year}", "de": f"{df['dt'].min():%d/%m/%Y}", "ate": f"{df['dt'].max():%d/%m/%Y}",
+            "unidade": "documentos", "fonte": "SINAPSE · Saldo de saídas RM/DM (analítico) · só contratos de operação"}
+    conv.setdefault("docsMes", {})[f"{mes.year}-{mes.month:02d}"] = {"docs": docs, "meta": meta}
+    conv.pop("docs", None); conv.pop("docsMeta", None)
     (RAIZ / "conversao.js").write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_CONVERSAO = "
                                        + json.dumps(conv, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(f"OK · {conv['docsMeta']['periodo']} ({conv['docsMeta']['de']} a {conv['docsMeta']['ate']}):",
+    print(f"OK · {meta['periodo']} ({meta['de']} a {meta['ate']}):",
           {g: docs[g] for g in ("ne", "ss", "no") if g in docs})
 
 if __name__ == "__main__":

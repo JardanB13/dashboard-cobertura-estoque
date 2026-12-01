@@ -77,6 +77,27 @@ def categoria_por_nome(nome, ref, cod=None):
         if re.search(AC + r"|MESH|\bC[2-8]0?\b|H19\dA|ZT199|EMG3524|HUAWEI$", b): return "ROTEADOR WIFI 5"
     return "SEM INFORMACAO"
 
+def gravar_mes(nome_js, var, chave, dados):
+    """Grava um mês ({meta, ...}) dentro de window.<var> = {ordem: [...], meses: {chave: dados}} sem apagar os outros.
+    Aceita o formato antigo (um mês só, sem "meses"): ele vira um bloco pela própria meta.periodo."""
+    js = RAIZ / nome_js
+    tudo = {"ordem": [], "meses": {}}
+    if js.exists():
+        txt = js.read_text(encoding="utf-8"); atual = json.loads(txt[txt.index("=") + 1:].strip().rstrip(";"))
+        if "meses" in atual: tudo = atual
+        elif "meta" in atual:
+            p = atual["meta"].get("periodo", "")
+            m = re.match(r"(\w{3})/(\d{4})", p)
+            if m: tudo["meses"][f"{m.group(2)}-{MESES.index(m.group(1)) + 1:02d}"] = atual
+    tudo["meses"][chave] = dados
+    tudo["ordem"] = sorted(tudo["meses"])
+    js.write_text(f"/* gerado automaticamente — não editar à mão */\nwindow.{var} = "
+                  + json.dumps(tudo, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return tudo["ordem"]
+
+def chave_mes(periodo):   # "nov/2026" -> "2026-11"
+    m, a = periodo.split("/"); return f"{a}-{MESES.index(m) + 1:02d}"
+
 def carregar_js(nome):
     txt = (RAIZ / nome).read_text(encoding="utf-8")
     return json.loads(txt[txt.index("=") + 1:].strip().rstrip(";"))
@@ -195,8 +216,7 @@ def main(arquivos, cat_xlsx=None):
         "c": no_mapa,
     }
     destino = RAIZ / "equipamentos.js"
-    destino.write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_EQUIPAMENTOS = "
-                       + json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    ordem = gravar_mes("equipamentos.js", "DADOS_EQUIPAMENTOS", chave_mes(periodo), saida)
     m = saida["meta"]
     print(f"OK · {periodo}: {m['tot']['n']} novos, {m['tot']['r']} reaproveitados, {m['tot']['t']} retirados, {m['tot']['o']} obsoletos aplicados")
     print(f"   {len(no_mapa)} cidades no mapa · {m['fora']['cid']} cidades sem vínculo com almoxarifado (fora do mapa)")
@@ -206,7 +226,7 @@ def main(arquivos, cat_xlsx=None):
         for ct, r in tab.iterrows(): print(f"     {ct:<18} {int(r.get('NOVO', 0)):>6} {int(r.get('REAP', 0)):>6} {int(r.get('RET', 0)):>6}")
         outros = eq.loc[eq["Cat"] == "SEM INFORMACAO", "Material"].map(base_nome).value_counts()
         if len(outros): print("   SEM INFORMACAO (assim na planilha, ou sem regra):", ", ".join(f"{n} ({q})" for n, q in outros.items()))
-    print(f"   gravado em {destino.name}")
+    print(f"   gravado em {destino.name} · meses no arquivo: {', '.join(ordem)}")
 
 if __name__ == "__main__":
     args, cat = sys.argv[1:], None

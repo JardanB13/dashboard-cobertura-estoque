@@ -98,6 +98,7 @@ button,select,input{font:inherit;color:inherit}
 .tb-sel select option{color:#111318;background:#fff}
 .tb-sel::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);pointer-events:none}
 .tb-sel.tb-sel-reg{min-width:180px}
+.tb-sel.tb-sel-mes{min-width:170px}
 .tb-reg{display:none}
 .tb-tema{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
 .tb-tema:hover{color:var(--ink);border-color:var(--line-2);background:var(--panel-3)}
@@ -490,7 +491,7 @@ button,select,input{font:inherit;color:inherit}
    components  AppBar · FilterBar · KpiStrip · SimBar · MapPanel · SidePanel · Intel · DataTabs(virtual)
    MapPanel    MapLibre imperativo fora da reatividade; GeoJSON reconstruído a cada mudança de dados
    ========================================================================== */
-const {createApp, reactive, computed, watch, ref, onMounted, onBeforeUnmount, markRaw, nextTick, h, onErrorCaptured} = Vue;
+const {createApp, reactive, shallowReactive, computed, watch, ref, onMounted, onBeforeUnmount, markRaw, nextTick, h, onErrorCaptured} = Vue;
 /* Dados obrigatórios: sem eles, mensagem clara em vez de "Carregando painel…" para sempre */
 if (!window.DADOS_COBERTURA || !window.DADOS_EQUIPAMENTOS) {
   document.getElementById("boot").innerHTML = "<b>Não foi possível carregar os dados do painel.</b><br>Confira se <code>cobertura.js</code> e <code>equipamentos.js</code> estão no repositório e recarregue a página.";
@@ -561,8 +562,15 @@ const BASE_ROWS = Object.freeze(RAW.rows.map((r, i) => Object.freeze({
   aprox: r.s === "Aproximada" || r.s === "Localidade sem geocódigo" || r.s === "Localidade (não é município)",
 })));
 
-/* Equipamentos (SINAPSE): novos x reaproveitados x retirados por cidade */
-const EQ = window.DADOS_EQUIPAMENTOS;
+const MES_EXT = {jan: "Janeiro", fev: "Fevereiro", mar: "Março", abr: "Abril", mai: "Maio", jun: "Junho",
+  jul: "Julho", ago: "Agosto", set: "Setembro", out: "Outubro", nov: "Novembro", dez: "Dezembro"};
+/* Equipamentos (SINAPSE): novos x reaproveitados x retirados por cidade, um bloco por mês.
+   EQ é o mês escolhido no filtro (shallowReactive: trocar EQ.c/EQ.meta recalcula tudo que depende dele). */
+const EQ_ALL = window.DADOS_EQUIPAMENTOS.meses ? window.DADOS_EQUIPAMENTOS : {ordem: ["atual"], meses: {atual: window.DADOS_EQUIPAMENTOS}};
+const MESES_DISP = EQ_ALL.ordem || Object.keys(EQ_ALL.meses).sort();
+const EQ = shallowReactive({c: {}, meta: {}});
+const usarMes = k => { const m = EQ_ALL.meses[k] || EQ_ALL.meses[MESES_DISP[MESES_DISP.length - 1]]; EQ.c = m.c; EQ.meta = m.meta; };
+const mesTxt = k => { const p = String((EQ_ALL.meses[k] || {}).meta?.periodo || ""); return (MES_EXT[p.slice(0, 3)] || p) + (p.includes("/") ? " " + p.split("/")[1] : ""); };
 const eqOf = r => EQ.c[`${fold(r.c).trim()}|${r.uf}`] || null;
 const eqSum = rows => { const s = {n: 0, r: 0, t: 0, os: 0, nat: {}, cid: 0}, seen = new Set();
   rows.forEach(x => { if (seen.has(x.key)) return; seen.add(x.key); const e = eqOf(x); if (!e) return; s.cid++;
@@ -575,7 +583,7 @@ const eqHtml = (s, full = false) => {
   const nat = Object.entries(s.nat).map(([k, v]) => ({k, n: v[0], r: v[1], t: v[2], tot: v[0] + v[1] + v[2]}))
     .filter(x => x.tot).sort((a, b) => b.tot - a.tot);
   const list = full ? nat : nat.slice(0, 6);
-  const head = `<div class="eh"><span>Equipamentos · ${EQ.meta.periodo}</span><span>${nf0.format(s.os)} OS</span></div>`;
+  const head = `<div class="eh"><span>Equipamentos · ${mesTxt(store.f.mes)}</span><span>${s.os ? nf0.format(s.os) + " OS" : ""}</span></div>`;
   if (!ap && !s.t) return `<div class="eqb">${head}<div class="none">Sem movimentação de equipamentos no relatório.</div></div>`;
   return `<div class="eqb">${head}<div class="es">
       <div style="--c:var(--accent)"><b>${nf0.format(s.n)}</b><span>Novos</span></div>
@@ -594,7 +602,7 @@ const TABS = ["cob", "alm", "uf", "realoc", "corr"];
 /* tema (escuro/claro): aplicado no <html> antes da pintura; aqui só o estado reativo */
 const TEMA0 = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 const store = reactive({
-  f: {hub: "", uf: "", band: "", q: "", reg: ""},
+  f: {hub: "", uf: "", band: "", q: "", reg: "", mes: MESES_DISP[MESES_DISP.length - 1]},
   layers: {heat: true, cities: true, hubs: true, links: false, realoc: false, cluster: false},
   weight: "cidades", base: TEMA0 === "light" ? "claro" : "escuro", radiusKm: 30, metric: "", tema: TEMA0,
   tab: TABS.includes(safeLS.get("cob.tab")) ? safeLS.get("cob.tab") : "cob",
@@ -606,6 +614,7 @@ const actions = {
   setFilter(k, v) { store.f[k] = v; store.focus = null; },
   toggleHub(id) { store.f.hub = store.f.hub === id ? "" : id; store.focus = null; },
   reset() { Object.assign(store.f, {hub: "", uf: "", band: "", q: "", reg: ""}); store.focus = null; },
+  setMes(k) { store.f.mes = k; },
   toast(msg) { store.toast = msg; clearTimeout(toastT); toastT = setTimeout(() => { store.toast = ""; }, 2600); },
   toggleSim() { store.sim.on = !store.sim.on; if (!store.sim.on) store.sim.pos = {}; },
   moveHub(id, lat, lon) { store.sim.pos = {...store.sim.pos, [id]: [lat, lon]}; },
@@ -617,10 +626,15 @@ const actions = {
 // Filtros ↔ URL (#hub=A030&uf=CE): permite compartilhar uma visão já filtrada
 const readHash = () => { try {
   const p = new URLSearchParams(location.hash.slice(1));
-  ["hub", "uf", "band", "q", "reg"].forEach(k => { if (p.get(k)) store.f[k] = p.get(k); });
+  ["hub", "uf", "band", "q", "reg", "mes"].forEach(k => { if (p.get(k)) store.f[k] = p.get(k); });
+  if (!MESES_DISP.includes(store.f.mes)) store.f.mes = MESES_DISP[MESES_DISP.length - 1];
   if (store.f.hub && !HUB0.has(store.f.hub)) store.f.hub = "";
 } catch { /* hash indisponível */ } };
 readHash();
+usarMes(store.f.mes);
+watch(() => store.f.mes, usarMes);
+/* RM/DM do mês escolhido: {docs: {reg: {RM, DM}}, meta: {unidade: "documentos" | "equipamentos", ...}} */
+const docsDoMes = () => ((CONV && CONV.docsMes) || {})[store.f.mes] || {docs: {}, meta: {}};
 watch(() => ({...store.f}), f => { try {
   const p = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
   history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname + location.search);
@@ -659,8 +673,7 @@ const stats = rows => ({
 const baseline = computed(() => stats(BASE_ROWS.map(r => ({...r, fxI: bandOf(r.min)}))));
 
 /* ------------------------------ components ---------------------------- */
-const MES_EXT = {jan: "Janeiro", fev: "Fevereiro", mar: "Março", abr: "Abril", mai: "Maio", jun: "Junho",
-  jul: "Julho", ago: "Agosto", set: "Setembro", out: "Outubro", nov: "Novembro", dez: "Dezembro"};
+
 const AppBar = {
   template: `<header class="appbar"><div class="in">
       <div><h1>Controle de Equipamentos Aplicados/Retirados <span class="mes">- {{ mes }}</span></h1></div>
@@ -912,17 +925,17 @@ const MatApl = {
           <li v-for="c in legenda" :key="c.k" :style="{'--lc': c.c}"><button type="button" :class="{off: ocultas.includes(c.k)}" :aria-pressed="!ocultas.includes(c.k)" @click.stop="toggle(c.k)"><i></i>{{ c.k }}</button></li></ul>
       </div>
     </section>`,
-  props: {reg: {type: String, required: true}},
+  props: {reg: {type: String, required: true}, mes: {type: String, default: ""}},
   setup(props) {
-    const R = MAT_REG[props.reg], D = R.dados;
+    const R = MAT_REG[props.reg], TODOS = R.dados.meses;
+    const iSel = TODOS.findIndex(m => m.k === props.mes), anterior = iSel > 0 ? TODOS[iSel - 1] : null;
+    const D = {...R.dados, meses: iSel >= 0 ? [TODOS[iSel]] : []};
     const N = Math.max(1, D.meses.length), W = N >= 3 ? 220 : N === 2 ? 260 : 300;
     const GAP = N > 1 ? (1000 - 2 * 50 - N * W) / (N - 1) : 0, X0 = N > 1 ? 50 : (1000 - W) / 2, TOP = 40, BASE = 1000;
     const pct2 = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
     const sel = ref(null);
-    const meses = D.meses.map(m => {
-      const q = k => { const v = m.d[k]; return v ? sum(v) : 0; };
-      return {...m, q, tot: sum(Object.keys(m.d).map(q))};
-    });
+    const comQ = m => { const q = k => { const v = m.d[k]; return v ? sum(v) : 0; }; return {...m, q, tot: sum(Object.keys(m.d).map(q))}; };
+    const meses = D.meses.map(comQ), mAnt = anterior ? comQ(anterior) : null;
     /* escala fixa (não muda ao ocultar tecnologias) com linhas a cada 2,5 mil */
     const maxBruto = Math.max(1, ...meses.map(m => m.tot)), PASSO = maxBruto > 5000 ? 2500 : maxBruto > 2000 ? 1000 : 500;
     const maxT = Math.ceil(maxBruto * 1.04 / PASSO) * PASSO;
@@ -953,7 +966,7 @@ const MatApl = {
     const hover = (e, i) => { const box = e.currentTarget.ownerSVGElement.closest(".ma-plot").getBoundingClientRect(), m = cols.value[i];
       hov.value = {t: m.t, tot: m.tot, segs: m.segs.slice().reverse(), x: e.clientX - box.left, y: e.clientY - box.top, esq: i === cols.value.length - 1}; };
     const legenda = D.cats.slice().reverse().filter(c => meses.some(m => m.q(c.k)));
-    const prevQ = (i, k) => i > 0 ? (meses[i - 1].q(k) || null) : null;   /* sem mês anterior nos dados: "–" */
+    const prevQ = (i, k) => (mAnt ? mAnt.q(k) || null : null);   /* mês anterior disponível nos dados; sem ele: "–" */
     const det = computed(() => { if (!sel.value) return null; const {i, k} = sel.value, m = cols.value[i], s = m.segs.find(z => z.k === k), c = m.d[k];
       if (!s) return null;
       const pq = prevQ(i, k), mid = (s.y0 + s.y1) / 2 / 10;
@@ -1006,7 +1019,8 @@ const KpiStrip = {
 ] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
-          {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
+          EQ.meta.semRetirados ? {k: "ret", l: "Retirados de clientes", v: "–", s: "Sem dados de retirados no mês", c: "var(--c-ret)", i: KPI_ICO.ret}
+            : {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
         ]},
       ];
     });
@@ -1384,6 +1398,7 @@ const MapPanel = {
     const schedule = () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; refreshData(); }); };
     watch(sel.rows, schedule);
     watch(() => store.metric, schedule);
+    watch(() => store.f.mes, schedule);
     watch(() => ({...store.f}), () => nextTick(() => {
       fit(true);
       // busca com um único resultado: abre a ficha da cidade (sede e ligação ficam enquadradas)
@@ -1585,9 +1600,11 @@ const CobStats = {
       const nHubs = store.f.hub ? 1 : HUBS0.filter(h => !store.f.reg || REG(h.id) === store.f.reg).length;
       const nUf = new Set(rows.map(r => r.uf)).size;
       const ctx = store.f.hub ? HUB0.get(store.f.hub)?.nome : REG_T[store.f.reg] || "Todas as regiões";
-      /* RM + DM: documentos distintos de requisição e devolução de material, por região */
-      const docs = (CONV && CONV.docs) || {}, regAtual = store.f.hub ? REG(store.f.hub) : store.f.reg;
+      /* RM + DM do mês: documentos distintos por região; em meses do relatório analítico, equipamentos requisitados (só RM) */
+      const dmes = docsDoMes(), docs = dmes.docs || {}, regAtual = store.f.hub ? REG(store.f.hub) : store.f.reg;
+      const emEquip = dmes.meta?.unidade === "equipamentos", temDocs = Object.keys(docs).length > 0;
       const totDocs = sum(Object.entries(docs).filter(([g]) => !regAtual || g === regAtual).map(([, d]) => (d.RM || 0) + (d.DM || 0)));
+      const tipoDoc = emEquip ? "RM · equipamentos" : "RM + DM";
       return [
         {k: "hub", l: nHubs === 1 ? "Almoxarifado" : "Almoxarifados", v: nf0.format(nHubs), c: "var(--navy)", i: COB_ICO.hub,
           s: ctx + " · " + nUf + (nUf === 1 ? " estado" : " estados")},
@@ -1595,10 +1612,10 @@ const CobStats = {
           s: nHubs ? "Média de " + nf1.format(st.n / nHubs) + " por almoxarifado" : ""},
         /* RM/DM só existem por região: com um almoxarifado escolhido, mostra o total da região dele (sem média por loja) */
         store.f.hub
-          ? {k: "doc", l: "Requisições · " + REG_T[regAtual], v: nf0.format(totDocs), c: "#0f766e", i: COB_ICO.doc,
-              s: "Total da região · o relatório não separa por almoxarifado"}
-          : {k: "doc", l: "Requisições atendidas", v: nf0.format(totDocs), c: "#0f766e", i: COB_ICO.doc,
-              s: st.n ? "RM + DM · média de " + nf1.format(totDocs / st.n) + " por loja" : "RM + DM no período"},
+          ? {k: "doc", l: "Requisições · " + REG_T[regAtual], v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
+              s: temDocs ? tipoDoc + " · total da região (o relatório não separa por almoxarifado)" : "Sem dados no mês"}
+          : {k: "doc", l: emEquip ? "Equipamentos requisitados" : "Requisições atendidas", v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
+              s: !temDocs ? "Sem dados no mês" : nHubs ? tipoDoc + " · média de " + nf1.format(totDocs / nHubs) + " por almoxarifado" : tipoDoc},
         (() => { const tot = sum(Object.values(EQUIPES)), r = regAtual && EQUIPES[regAtual] != null ? regAtual : "";
           return {k: "eqp", l: "Equipes" + (r ? " · " + REG_T[r] : " por região"), v: nf0.format(r ? EQUIPES[r] : tot), c: "#b45309", i: COB_ICO.eqp,
             s: r ? "Equipes de campo da região" : "Equipes de campo em todas as regiões"}; })(),
@@ -1612,8 +1629,7 @@ const CobStats = {
 
 /* Shell: navegação lateral (região + seções) e barra superior fixa */
 const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Movimentação e material"}];
-const MES_TXT = MES_EXT[String(EQ.meta.periodo || "").slice(0, 3)] || String(EQ.meta.periodo || "");
-const ANO_TXT = (String(EQ.meta.periodo || "").split("/")[1]) || "";
+const MES_TXT = "", ANO_TXT = "";   /* mês vem do filtro (mesTxt) */
 const aplReg = k => { const e = eqSum(BASE_ROWS.filter(r => !k || REG(r.h) === k)), fo = k ? (EQ.meta.foraReg || {})[k] || {} : EQ.meta.fora || {};
   return e.n + e.r + (fo.n || 0) + (fo.r || 0); };
 const REGIOES = [{k: "", t: "Visão geral", ic: "geral"}, {k: "no", t: "Norte", ic: "no"}, {k: "ne", t: "Nordeste", ic: "ne"},
@@ -1655,9 +1671,11 @@ const TopBar = {
   template: `<header class="tb"><div class="tb-in">
       <div class="tb-l">
         <div class="tb-eyebrow"><i aria-hidden="true"></i>Supply · Cobertura de estoque</div>
-        <h1>Reunião de indicadores <span class="tb-mes">{{ mes }}{{ ano ? " " + ano : "" }}</span></h1>
+        <h1>Reunião de indicadores <span class="tb-mes">{{ mes }}</span></h1>
       </div>
       <div class="tb-r">
+        <label class="tb-sel tb-sel-mes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <select :value="f.mes" @change="setMes($event.target.value)" aria-label="Mês"><option v-for="m in meses" :key="m.k" :value="m.k">{{ m.t }}</option></select></label>
         <label class="tb-sel tb-sel-reg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <select :value="f.reg" @change="setReg($event.target.value)" aria-label="Região"><option value="">Todas as regiões</option>
             <option v-for="o in regs.filter(x => x.k)" :key="o.k" :value="o.k">{{ o.t }}</option></select></label>
@@ -1676,7 +1694,7 @@ const TopBar = {
       store.f.band !== "" && {k: "band", t: BANDS[+store.f.band]?.k}, store.f.q && {k: "q", t: `“${store.f.q}”`}].filter(Boolean));
     const metric = computed(() => (store.metric ? METRICS[store.metric].t : ""));
     return {f: store.f, regs: REGIOES, setReg: setRegiao, hubsSorted, chips, metric, clearMetric: () => { store.metric = ""; }, set: actions.setFilter,
-      mes: MES_TXT, ano: ANO_TXT, escuro: computed(() => store.tema !== "light"), toggleTema: actions.toggleTema,
+      mes: computed(() => mesTxt(store.f.mes)), meses: MESES_DISP.map(k => ({k, t: mesTxt(k)})), setMes: actions.setMes, escuro: computed(() => store.tema !== "light"), toggleTema: actions.toggleTema,
       regiao: computed(() => REG_T[store.f.reg] || "Visão geral"),
       hubNome: computed(() => (store.f.hub ? HUB0.get(store.f.hub)?.nome : "Todos os almoxarifados"))};
   },
@@ -1719,18 +1737,18 @@ const MovChart = {
     </section>`,
   setup() {
     const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
-    const docs = (CONV && CONV.docs) || {};
-    const grupos = computed(() => ["ne", "ss", "no"].filter(k => !r.value || r.value === k)
-      .map(k => ({k, t: REG_T[k], rm: (docs[k] || {}).RM || 0, dm: (docs[k] || {}).DM || 0, ap: aplReg(k)}))
-      .filter(g => g.rm + g.dm + g.ap > 0));
-    const tot = computed(() => Object.fromEntries(MV_SER.map(s => [s.k, sum(grupos.value.map(g => g[s.k]))])));
-    const esc = computed(() => niceTicks(Math.max(0, ...grupos.value.flatMap(g => MV_SER.map(s => g[s.k])))));
-    /* período do RM/DM (docsMeta, relatório próprio); sem ele, o da conversão */
-    const dm = CONV?.docsMeta, p = String(dm?.periodo || CONV?.meta?.periodo || EQ.meta.periodo || "");
-    const periodo = (MES_EXT[p.slice(0, 3)] || p) + (p.includes("/") ? " " + p.split("/")[1] : "");
-    const faixa = dm?.de && dm?.ate ? `RM/DM de ${dm.de.slice(0, 5)} a ${dm.ate.slice(0, 5)}` : "";
+    const dmes = computed(docsDoMes);
+    /* mês do relatório analítico: só RM, em equipamentos (sem DM) */
+    const series = computed(() => { const eqp = dmes.value.meta?.unidade === "equipamentos";
+      return MV_SER.filter(x => !(eqp && x.k === "dm")).map(x => (eqp && x.k === "rm" ? {...x, t: "RM", u: "equipamentos"} : x)); });
+    const grupos = computed(() => { const docs = dmes.value.docs || {};
+      return ["ne", "ss", "no"].filter(k => !r.value || r.value === k)
+        .map(k => ({k, t: REG_T[k], rm: (docs[k] || {}).RM || 0, dm: (docs[k] || {}).DM || 0, ap: aplReg(k)}))
+        .filter(g => g.rm + g.dm + g.ap > 0); });
+    const tot = computed(() => Object.fromEntries(series.value.map(s => [s.k, sum(grupos.value.map(g => g[s.k]))])));
+    const esc = computed(() => niceTicks(Math.max(0, ...grupos.value.flatMap(g => series.value.map(s => g[s.k])))));
     const aria = computed(() => grupos.value.map(g => `${g.t}: RM ${g.rm}, DM ${g.dm}, aplicados ${g.ap}`).join("; "));
-    return {series: MV_SER, grupos, tot, esc, periodo, faixa, aria, nf0};
+    return {series, grupos, tot, esc, aria, nf0};
   },
 };
 
@@ -1738,7 +1756,7 @@ const MAT_ORD = ["ne", "ss", "no", "neRet", "ssRet", "noRet"].filter(k => MAT_RE
 const MatSec = {
   components: {MatApl, SafeBlock},
   template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }} · SINAPSE</span><b>Material aplicado e retirado</b></div>
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }}</span><b>Material aplicado e retirado</b></div>
         <div class="mf-acts" v-if="opts.length">
           <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
           <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
@@ -1752,19 +1770,19 @@ const MatSec = {
       </div>
       <div v-else class="ma-vazio"><b>Sem dados para esta seleção</b><span>Não há material aplicado ou retirado desta região no período.</span></div>
     </section>
-    <safe-block v-for="r in vis" :key="r" nome="o material"><mat-apl :reg="r"></mat-apl></safe-block>`,
+    <safe-block v-for="r in vis" :key="r + mes" nome="o material"><mat-apl :reg="r" :mes="mes"></mat-apl></safe-block>`,
   setup() {
     const sel = ref([]);
     const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
-    const opts = computed(() => MAT_ORD.filter(k => !r.value || k.startsWith(r.value)).map(k => {
-      const R = MAT_REG[k], meses = R.dados.meses.map(m => ({t: m.t, q: sum(Object.values(m.d).map(a => sum(a)))}));
+    const opts = computed(() => MAT_ORD.filter(k => (!r.value || k.startsWith(r.value)) && MAT_REG[k].dados.meses.some(m => m.k === store.f.mes)).map(k => {
+      const R = MAT_REG[k], meses = R.dados.meses.filter(m => m.k === store.f.mes).map(m => ({t: m.t, q: sum(Object.values(m.d).map(a => sum(a)))}));
       return {k, ret: R.tipo === "retirado", tipo: R.tipo === "retirado" ? "Retirado" : "Aplicado", reg: R.t, meses, tot: sum(meses.map(m => m.q))};
     }));
     const vis = computed(() => MAT_ORD.filter(k => sel.value.includes(k) && opts.value.some(o => o.k === k)));
     const tog = k => { sel.value = sel.value.includes(k) ? sel.value.filter(x => x !== k) : [...sel.value, k]; };
     const todos = () => { sel.value = opts.value.map(o => o.k); };
-    const ms = MAT.meta.meses || [], mesesTxt = ms.length > 1 ? `${ms[0]} a ${ms[ms.length - 1].toLowerCase()}` : (ms[0] || "");
-    return {sel, opts, vis, tog, todos, nf0, mesesTxt};
+    const mesesTxt = computed(() => mesTxt(store.f.mes)), mes = computed(() => store.f.mes);
+    return {sel, opts, vis, tog, todos, nf0, mesesTxt, mes};
   },
 };
 
