@@ -753,6 +753,7 @@ const metricHub = (h, rows) => {
   const seen = new Set(); return sum(rows.filter(r => !seen.has(r.key) && seen.add(r.key)).map(metricCity)); };
 /* Triagem dos retirados (conversao.js → triagem, gerado por atualizar_triagem.py): soma o mês pelo filtro atual */
 const TRI = (CONV && CONV.triagem) || {meses: {}, meta: {destinos: []}};
+const triAberto = ref(false);   /* quadro "Equipamentos testados": escondido até clicar no cartão */
 const TRI_DEF = {REAP: {t: "Aprovado · reaproveitado", c: "var(--c-reap)"}, SUC: {t: "Sucata", c: "#8a94a6"},
   DET: {t: "Defeito (DET)", c: "var(--c-att)"}, DEF: {t: "Defeito (DEF)", c: "#d9847a"}, OBS: {t: "Obsoleto", c: "#4a4f57"}};
 const triDoMes = (mes, hub = store.f.hub, reg = store.f.reg) => {
@@ -1057,8 +1058,9 @@ const KpiStrip = {
   template: `<section class="kpis" aria-live="polite">
       <div v-for="g in groups" :key="g.t" class="kg" :class="g.cls">
         <div class="kg-c">
-          <div v-for="k in g.items" :key="k.l" class="kpi" :class="[k.w, {sel: metric === k.k, dim: metric && metric !== k.k}]" :style="{'--c': k.c}"
-            role="button" tabindex="0" :aria-pressed="metric === k.k" :title="metric === k.k ? 'Clique para voltar à visão geral' : 'Clique para analisar só este indicador'"
+          <div v-for="k in g.items" :key="k.l" class="kpi" :class="[k.w, {sel: k.k === 'test' ? tri : metric === k.k, dim: k.k !== 'test' && metric && metric !== k.k}]" :style="{'--c': k.c}"
+            role="button" tabindex="0" :aria-pressed="k.k === 'test' ? tri : metric === k.k" :aria-expanded="k.k === 'test' ? tri : null"
+            :title="k.k === 'test' ? (tri ? 'Clique para esconder os detalhes' : 'Clique para ver os detalhes dos equipamentos testados') : metric === k.k ? 'Clique para voltar à visão geral' : 'Clique para analisar só este indicador'"
             @click="pick(k.k)" @keydown.enter.prevent="pick(k.k)" @keydown.space.prevent="pick(k.k)">
             <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="k.i"></svg></span>
             <div class="v" v-count="k.v"></div><div class="l">{{ k.l }}</div>
@@ -1097,17 +1099,19 @@ const KpiStrip = {
       ];
     });
     const metric = computed(() => store.metric);
-    /* "Equipamentos testados" não guia o mapa (não há dado por cidade): leva ao quadro da triagem */
-    const pick = k => { if (k === "test") { document.getElementById("tri-sec")?.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"}); return; }
+    /* "Equipamentos testados" não guia o mapa (não há dado por cidade): abre/fecha o quadro com os detalhes */
+    const pick = k => { if (k === "test") { triAberto.value = !triAberto.value;
+        if (triAberto.value) nextTick(() => document.getElementById("tri-sec")?.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "nearest"}));
+        return; }
       store.metric = store.metric === k ? "" : k; };
-    return {groups, metric, pick};
+    return {groups, metric, pick, tri: triAberto};
   },
 };
 
 /* Quadro "Triagem dos retirados": destino, tecnologia, almoxarifados e evolução mês a mês (segue mês, região e almoxarifado) */
 const TriPanel = {
-  template: `<section id="tri-sec" class="card2 tri2" aria-label="Triagem dos retirados">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">Triagem dos retirados · {{ ctx }}</span><b>Resultado dos testes no almoxarifado</b></div>
+  template: `<section v-if="aberto" id="tri-sec" class="card2 tri2" aria-label="Equipamentos testados">
+      <header class="c2-h"><div class="c2-t"><b>Equipamentos testados</b></div>
         <div class="tr-ev" v-if="evol.length" aria-label="Evolução mês a mês">
           <button v-for="m in evol" :key="m.k" type="button" class="tr-m" :class="{on: m.k === mes}" @click="setMes(m.k)" :title="'Ver ' + m.t">
             <span>{{ m.t }}</span><b>{{ m.n ? pct1.format(m.ap / m.n) : "–" }}</b><small>{{ m.n ? nf0.format(m.n) + " testados" : "sem dados" }}</small></button>
@@ -1146,7 +1150,7 @@ const TriPanel = {
     const evol = computed(() => MESES_DISP.map(k => { const x = triDoMes(k);
       return {k, t: (mesTxt(k).split(" ")[0] || k).slice(0, 3), n: x && x.ok ? x.n : 0, ap: x ? x.ap : 0}; }));
     const ctx = computed(() => (store.f.hub ? HUB0.get(store.f.hub)?.nome : REG_T[store.f.reg] || "Todas as regiões") + " · " + mesTxt(store.f.mes));
-    return {t, mes, dest, cats, hubs, evol, ctx, hub: computed(() => store.f.hub), mesNome: computed(() => mesTxt(store.f.mes).toLowerCase()),
+    return {aberto: triAberto, t, mes, dest, cats, hubs, evol, ctx, hub: computed(() => store.f.hub), mesNome: computed(() => mesTxt(store.f.mes).toLowerCase()),
       toggle: actions.toggleHub, setMes: k => actions.setMes(k), nf0, pct, pct1};
   },
 };
