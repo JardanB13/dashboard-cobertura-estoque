@@ -123,6 +123,7 @@ button,select,input{font:inherit;color:inherit}
 .ma-reg{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);
   font:600 .72rem/1 var(--font);letter-spacing:0;color:var(--muted)}
 .ma-vazio{display:grid;gap:4px;padding:22px 20px}
+.ma-h .c2-t{display:grid;gap:4px}.ma-per{font:500 .74rem/1.2 var(--font);color:var(--muted);letter-spacing:.01em}
 .ma-vazio b{font:600 .95rem var(--font);color:var(--ink)} .ma-vazio span{font-size:.8rem;color:var(--muted)}
 .sb-err{border:1px solid var(--crit);background:var(--crit-bg);border-radius:var(--r);padding:16px 18px;color:var(--ink-2);font-size:.82rem}
 .sb-err b{display:block;color:var(--crit);margin-bottom:4px}
@@ -868,7 +869,7 @@ Object.values(MAT_REG).forEach(R => R.dados.cats.forEach(c => { if (CAT_COR[c.k]
 
 const MatApl = {
   template: `<section class="card2 ma" :aria-label="nomeSec + ' · ' + titulo">
-      <header class="c2-h ma-h"><div class="c2-t"><b>{{ nomeSec }} <span class="ma-reg">{{ titulo }}</span></b></div></header>
+      <header class="c2-h ma-h"><div class="c2-t"><b>{{ nomeSec }} <span class="ma-reg">{{ titulo }}</span></b><span class="ma-per">{{ periodo }}</span></div></header>
       <div class="ma-body">
         <div class="ma-wrap">
         <div class="ma-plot">
@@ -928,8 +929,11 @@ const MatApl = {
   props: {reg: {type: String, required: true}, mes: {type: String, default: ""}},
   setup(props) {
     const R = MAT_REG[props.reg], TODOS = R.dados.meses;
-    const iSel = TODOS.findIndex(m => m.k === props.mes), anterior = iSel > 0 ? TODOS[iSel - 1] : null;
-    const D = {...R.dados, meses: iSel >= 0 ? [TODOS[iSel]] : []};
+    /* sem mês: todos os meses do material.js lado a lado (um por coluna) */
+    const iSel = props.mes ? TODOS.findIndex(m => m.k === props.mes) : -1, anterior = iSel > 0 ? TODOS[iSel - 1] : null;
+    const D = {...R.dados, meses: props.mes ? (iSel >= 0 ? [TODOS[iSel]] : []) : TODOS};
+    const MES3 = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const periodo = D.meses.map(m => MES3[+m.k.slice(5, 7) - 1]).join(" · ") + (D.meses.length ? " " + D.meses[D.meses.length - 1].k.slice(0, 4) : "");
     const N = Math.max(1, D.meses.length), W = N >= 3 ? 220 : N === 2 ? 260 : 300;
     const GAP = N > 1 ? (1000 - 2 * 50 - N * W) / (N - 1) : 0, X0 = N > 1 ? 50 : (1000 - W) / 2, TOP = 40, BASE = 1000;
     const pct2 = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -966,7 +970,7 @@ const MatApl = {
     const hover = (e, i) => { const box = e.currentTarget.ownerSVGElement.closest(".ma-plot").getBoundingClientRect(), m = cols.value[i];
       hov.value = {t: m.t, tot: m.tot, segs: m.segs.slice().reverse(), x: e.clientX - box.left, y: e.clientY - box.top, esq: i === cols.value.length - 1}; };
     const legenda = D.cats.slice().reverse().filter(c => meses.some(m => m.q(c.k)));
-    const prevQ = (i, k) => (mAnt ? mAnt.q(k) || null : null);   /* mês anterior disponível nos dados; sem ele: "–" */
+    const prevQ = (i, k) => { const a = props.mes ? mAnt : meses[i - 1]; return a ? a.q(k) || null : null; };   /* mês anterior disponível nos dados; sem ele: "–" */
     const det = computed(() => { if (!sel.value) return null; const {i, k} = sel.value, m = cols.value[i], s = m.segs.find(z => z.k === k), c = m.d[k];
       if (!s) return null;
       const pq = prevQ(i, k), mid = (s.y0 + s.y1) / 2 / 10;
@@ -983,7 +987,7 @@ const MatApl = {
     const aria = (R.tipo === "retirado" ? "Material retirado" : "Material aplicado") + " por tecnologia: " + meses.map(m => `${m.t} ${nf0.format(m.tot)}`).join(", ");
     const titulo = R.t, ret = R.tipo === "retirado";
     const nomeSec = ret ? "Material retirado" : "Material aplicado", verbo = ret ? "retirados" : "aplicados", colQtd = ret ? "Qtde. retir." : "Qtde. aplic.";
-    return {titulo, nomeSec, verbo, colQtd, uid, W, GAP, BASE, cols, ticks, legenda, ocultas, toggle, hov, hover, sel, det, pick, sinal, aria, nf0, pct, pct2, inEl, bw, bh, X, Y, grads, gid};
+    return {titulo, periodo, nomeSec, verbo, colQtd, uid, W, GAP, BASE, cols, ticks, legenda, ocultas, toggle, hov, hover, sel, det, pick, sinal, aria, nf0, pct, pct2, inEl, bw, bh, X, Y, grads, gid};
   },
 };
 
@@ -1773,34 +1777,13 @@ const MovChart = {
 const MAT_ORD = ["ne", "ss", "no", "neRet", "ssRet", "noRet"].filter(k => MAT_REG[k]);
 const MatSec = {
   components: {MatApl, SafeBlock},
-  template: `<section class="card2 mf" aria-label="Filtro de material aplicado e retirado">
-      <header class="c2-h"><div class="c2-t"><span class="c2-k">{{ mesesTxt }}</span><b>Material aplicado e retirado</b></div>
-        <div class="mf-acts" v-if="opts.length">
-          <button type="button" v-if="sel.length < opts.length" @click="todos">Mostrar todos</button>
-          <button type="button" v-if="sel.length" @click="sel = []">Ocultar gráficos</button></div></header>
-      <div v-if="opts.length" class="mf-grid">
-        <button v-for="o in opts" :key="o.k" type="button" class="mf-t" :class="{on: sel.includes(o.k), ret: o.ret}" :aria-pressed="sel.includes(o.k) ? 'true' : 'false'" :title="(sel.includes(o.k) ? 'Ocultar' : 'Ver') + ' gráfico · ' + o.meses.map(m => m.t.slice(0, 3) + ' ' + nf0.format(m.q)).join(' · ')" @click="tog(o.k)">
-          <span class="mf-k"><i></i>{{ o.tipo }}</span>
-          <b class="mf-r">{{ o.reg }}</b>
-          <span class="mf-v">{{ nf0.format(o.tot) }}</span>
-          <span class="mf-cta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-        </button>
-      </div>
-      <div v-else class="ma-vazio"><b>Sem dados para esta seleção</b><span>Não há material aplicado ou retirado desta região no período.</span></div>
-    </section>
-    <safe-block v-for="r in vis" :key="r + mes" nome="o material"><mat-apl :reg="r" :mes="mes"></mat-apl></safe-block>`,
+  /* gráficos sempre abertos, todos os meses em cada um: aplicados (NE, Sul/Sudeste, Norte) e depois retirados; seguem o filtro de região */
+  template: `<safe-block v-for="k in vis" :key="k" nome="o material"><mat-apl :reg="k"></mat-apl></safe-block>
+    <div v-if="!vis.length" class="card2 ma-vazio" role="status"><b>Material aplicado e retirado</b><span>Não há material aplicado ou retirado desta região.</span></div>`,
   setup() {
-    const sel = ref([]);
     const r = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
-    const opts = computed(() => MAT_ORD.filter(k => (!r.value || k.startsWith(r.value)) && MAT_REG[k].dados.meses.some(m => m.k === store.f.mes)).map(k => {
-      const R = MAT_REG[k], meses = R.dados.meses.filter(m => m.k === store.f.mes).map(m => ({t: m.t, q: sum(Object.values(m.d).map(a => sum(a)))}));
-      return {k, ret: R.tipo === "retirado", tipo: R.tipo === "retirado" ? "Retirado" : "Aplicado", reg: R.t, meses, tot: sum(meses.map(m => m.q))};
-    }));
-    const vis = computed(() => MAT_ORD.filter(k => sel.value.includes(k) && opts.value.some(o => o.k === k)));
-    const tog = k => { sel.value = sel.value.includes(k) ? sel.value.filter(x => x !== k) : [...sel.value, k]; };
-    const todos = () => { sel.value = opts.value.map(o => o.k); };
-    const mesesTxt = computed(() => mesTxt(store.f.mes)), mes = computed(() => store.f.mes);
-    return {sel, opts, vis, tog, todos, nf0, mesesTxt, mes};
+    const vis = computed(() => MAT_ORD.filter(k => (!r.value || k.startsWith(r.value)) && MAT_REG[k].dados.meses.length));
+    return {vis};
   },
 };
 
