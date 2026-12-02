@@ -1088,9 +1088,13 @@ const KpiStrip = {
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
           EQ.meta.semRetirados ? (() => { const est = retEstimado(rows, semFiltro);
-              return {k: "ret", l: "Retirados de clientes", v: est ? nf0.format(est.v) : "–", c: "var(--c-ret)", i: KPI_ICO.ret,
-                s: est ? "Estimativa · média de " + est.meses : "Sem dados de retirados no mês"}; })()
-            : {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
+              /* mês sem retirados no relatório: valor estimado (média dos meses vizinhos), mesmo formato dos outros cartões */
+              const pt = est && apl ? Math.min(1, est.v / apl) : null;
+              return {k: "ret", l: "Retirados de clientes", v: est ? nf0.format(est.v) : "–", c: "var(--c-ret)", i: KPI_ICO.ret, p: pt,
+                s: pt != null ? `${pct.format(pt)} do total aplicado` : "Sem dados de retirados no mês"}; })()
+            : (() => { const pt = apl ? Math.min(1, e.t / apl) : null;
+              return {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), c: "var(--c-ret)", i: KPI_ICO.ret, p: pt,
+                s: pt != null ? `${pct.format(pt)} do total aplicado` : ""}; })(),
           (() => { const t = triDoMes(store.f.mes);
             return t && t.n ? {k: "test", l: "Equipamentos testados", v: nf0.format(t.n), p: t.ap / t.n, c: "var(--c-reap)", i: KPI_ICO.test,
                 s: `${pct1.format(t.ap / t.n)} aprovados como reaproveitados`}
