@@ -498,6 +498,38 @@ button,select,input{font:inherit;color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.tb-r{display:none}.tb{position:static}}
+
+/* ---------- Mapa: simbologia de mapa operacional (sem brilho, sem pílulas) ---------- */
+.seg{gap:0;padding:0;border-radius:4px;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 1px 2px rgba(0,0,0,.12);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
+.seg-k{display:flex;align-items:center;padding:0 10px;border-right:1px solid var(--line);font:600 .7rem/1 var(--font);color:var(--muted);background:var(--panel-2)}
+.seg button{height:28px;padding:0 10px;border-radius:0;font:500 .74rem/1 var(--font);color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:var(--panel-2);color:var(--ink)}
+.seg button.on{background:var(--panel-3);color:var(--ink);box-shadow:none;font-weight:600}
+.seg-lay button::before{content:"";width:11px;height:11px;border:1px solid var(--line-2);border-radius:2px;background:var(--panel);flex:none}
+.seg-lay button.on::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.6-5' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E") center/10px no-repeat;border-color:var(--accent)}
+.seg-lay button.on{background:var(--panel)}
+.hubmk .sq{width:11px;height:11px;border-radius:1px;background:#111A24;border:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);transition:transform .12s ease}
+:root[data-theme="dark"] .hubmk .sq{background:#F2F4F7;border-color:#111A24}
+.hubmk:hover .sq{transform:scale(1.15)}
+.hubmk.sel .sq{transform:scale(1.3);background:var(--accent);box-shadow:0 0 0 .5px rgba(0,0,0,.45),0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.hubmk.sel .sq::after{content:none}
+.map-leg{left:12px;bottom:40px;display:grid;gap:5px;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line-2);
+  box-shadow:0 1px 2px rgba(0,0,0,.12);font:500 .72rem/1.2 var(--font);color:var(--ink-2);pointer-events:none}
+.map-leg span{display:flex;align-items:center;gap:8px}
+.map-leg i{flex:none;display:inline-block}
+.lg-hub{width:9px;height:9px;background:#111A24;border:1.5px solid #fff;box-shadow:0 0 0 .5px rgba(0,0,0,.5)}
+:root[data-theme="dark"] .lg-hub{background:#F2F4F7;border-color:#111A24}
+.lg-pt{width:8px;height:8px;border-radius:50%;background:#2F6FB5;box-shadow:0 0 0 1px #fff,0 0 0 1.5px rgba(0,0,0,.25)}
+.lg-pt.aprox{background:#C98A26}
+.lg-ln{width:16px;height:0;border-top:1.5px solid var(--ink-2)}.lg-ln.re{border-top:1.5px dashed #C98A26}
+.lg-heat{width:16px;height:8px;border-radius:1px;background:linear-gradient(90deg,rgba(43,92,143,.08),rgba(31,70,112,.5))}
+.maplibregl-ctrl-group{border-radius:4px!important;border:1px solid var(--line-2)!important;box-shadow:0 1px 2px rgba(0,0,0,.12)!important}
+.maplibregl-ctrl-scale{background:color-mix(in srgb,var(--panel) 85%,transparent)!important;border:1px solid var(--ink-2)!important;border-top:0!important;color:var(--ink-2)!important;font:500 10px/1.4 var(--font)!important;padding:0 4px!important}
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl{margin:0 0 12px 12px}
+.maplibregl-popup-content{border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.notice{border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+@media (max-width:760px){.seg-k{display:none}.map-leg{bottom:36px;font-size:.68rem}}
 </style>
 </head>
 <body>
@@ -634,7 +666,7 @@ const TABS = ["cob", "alm", "uf", "realoc", "corr"];
 const TEMA0 = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 const store = reactive({
   f: {hub: "", uf: "", band: "", q: "", reg: "", mes: MESES_DISP[MESES_DISP.length - 1]},
-  layers: {heat: true, cities: true, hubs: true, links: false, realoc: false, cluster: false},
+  layers: {heat: false, cities: true, hubs: true, links: false, realoc: false, cluster: false},
   weight: "cidades", base: TEMA0 === "light" ? "claro" : "escuro", radiusKm: 30, metric: "", tema: TEMA0,
   tab: TABS.includes(safeLS.get("cob.tab")) ? safeLS.get("cob.tab") : "cob",
   sort: {}, focus: null, toast: "",
@@ -1287,18 +1319,26 @@ const LBL = {
   claro: {"text-color": "#0e1a2e", "text-halo-color": "#ffffff", "text-halo-width": 1.6},
 };
 const tile = p => `${ESRI}${p}/MapServer/tile/{z}/{y}/{x}`;
-const PLASMA = ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(61,90,214,0)", 0.15, "rgba(124,147,240,.32)", 0.35, "#9DB0F5",
-  0.55, "#7C93F0", 0.75, "#5F7BEA", 1, "#3D5AD6"];
+/* calor discreto (densidade de lojas): rampa azul-aço sem brilho */
+const PLASMA = ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(43,92,143,0)", 0.2, "rgba(43,92,143,.10)", 0.45, "rgba(43,92,143,.22)",
+  0.7, "rgba(43,92,143,.34)", 1, "rgba(31,70,112,.48)"];
+/* simbologia do mapa (padrão de mapa operacional) */
+const MAPC = {pt: "#2F6FB5", aprox: "#C98A26", ln: "#3A4756", cl: "#2F6FB5", foco: "#111A24"};
+/* fundos escuros (base escura, satélite ou malha do IBGE no tema escuro) pedem linhas e anel de foco claros */
+const baseEscura = () => store.base === "escuro" || store.base === "satelite";
+const MAP_TINTA = () => baseEscura() ? {ln: "#C3CCD6", foco: "#FFFFFF"} : {ln: MAPC.ln, foco: MAPC.foco};
 const UF_COR = () => (store.tema === "light" ? ["#F1F3F5", "#C9CDD3"] : ["#1A1C20", "#3A3F47"]);
 
 const MapPanel = {
   template: `<div class="mapcard">
       <div id="map" ref="el" role="region" aria-label="Mapa de calor da cobertura"></div>
       <div class="ov ov-top">
-        <div class="seg" role="group" aria-label="Camadas">
+        <div class="seg seg-lay" role="group" aria-label="Camadas">
+          <span class="seg-k">Camadas</span>
           <button v-for="(l, k) in layerLabels" :key="k" type="button" :class="{on: layers[k]}" :aria-pressed="layers[k]" @click="layers[k] = !layers[k]">{{ l }}</button>
         </div>
-        <div class="seg" role="group" aria-label="Mapa base">
+        <div class="seg seg-base" role="group" aria-label="Mapa base">
+          <span class="seg-k">Base</span>
           <button v-for="(b, k) in bases" :key="k" type="button" :class="{on: base === k}" :aria-pressed="base === k" @click="setBase(k)">{{ b.label }}</button>
           <button type="button" @click="fit(true)" title="Enquadrar a seleção atual">Enquadrar</button>
         </div>
@@ -1307,6 +1347,14 @@ const MapPanel = {
         <span>Este visualizador bloqueia o processamento do mapa em segundo plano. Abra o arquivo HTML direto no navegador (duplo clique) ou o link publicado. O restante do painel funciona normalmente.</span></div>
       <div v-if="offline" class="ov notice" role="status">O mapa de ruas não carregou nesta visualização (sem acesso ao servidor de mapas). Exibindo os limites estaduais do IBGE; abra o arquivo HTML no navegador para ver o mapa completo.</div>
       <div v-if="sim.on" class="ov simhint">Arraste as sedes para simular</div>
+      <div v-if="!semMapa" class="ov map-leg" aria-label="Legenda do mapa">
+        <span v-if="layers.hubs"><i class="lg-hub"></i>Almoxarifado</span>
+        <span v-if="layers.cities"><i class="lg-pt"></i>Cidade atendida</span>
+        <span v-if="layers.cities && temAprox"><i class="lg-pt aprox"></i>Localização aproximada</span>
+        <span v-if="layers.links"><i class="lg-ln"></i>Ligação ao almoxarifado</span>
+        <span v-if="layers.realoc"><i class="lg-ln re"></i>Realocação sugerida</span>
+        <span v-if="layers.heat"><i class="lg-heat"></i>Concentração de lojas</span>
+      </div>
     </div>`,
   setup() {
     const el = ref(null), offline = ref(false);
@@ -1346,26 +1394,26 @@ const MapPanel = {
       map.addSource("realoc", {type: "geojson", data: fcRealoc(rows)});
       const bandColor = ["match", ["get", "b"], 0, BANDS[0].c, 1, BANDS[1].c, 2, BANDS[2].c, BANDS[3].c];
       map.addLayer({id: "heat", type: "heatmap", source: "cities", maxzoom: 14, paint: {
-        "heatmap-weight": ["get", "w"], "heatmap-color": PLASMA, "heatmap-opacity": 0.72,
+        "heatmap-weight": ["get", "w"], "heatmap-color": PLASMA, "heatmap-opacity": 1,
         "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 3, 1.3, 8, 1.8, 12, 2.4]}});
-      map.addLayer({id: "links", type: "line", source: "links", paint: {"line-color": "#7C93F0", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.2, 9, 2.4], "line-opacity": 0.6}});
+      map.addLayer({id: "links", type: "line", source: "links", paint: {"line-color": MAP_TINTA().ln, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 9, 1.4], "line-opacity": 0.5}});
       // rótulos de referência do mapa base (cidades, estados) por cima do calor
       Object.entries(BASES).forEach(([k, b]) => { if (b.ref) map.addLayer({id: `r-${k}`, type: "raster", source: `r-${k}`, layout: {visibility: k === store.base ? "visible" : "none"}}); });
-      map.addLayer({id: "realoc", type: "line", source: "realoc", layout: {"line-cap": "round"}, paint: {"line-color": "#7c3aed", "line-width": 2.2, "line-dasharray": [1.5, 1.5]}});
+      map.addLayer({id: "realoc", type: "line", source: "realoc", layout: {"line-cap": "round"}, paint: {"line-color": MAPC.aprox, "line-width": 1.6, "line-dasharray": [2, 1.5]}});
       map.addLayer({id: "pts", type: "circle", source: "cities", paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 8, 4.5, 12, 6.5], "circle-color": "#ffffff",
-        "circle-stroke-color": ["case", ["==", ["get", "a"], 1], "#C49A5A", "#3D5AD6"], "circle-stroke-width": ["case", ["==", ["get", "a"], 1], 2, 1.5]}});
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.6, 8, 4, 12, 6], "circle-color": ["case", ["==", ["get", "a"], 1], MAPC.aprox, MAPC.pt],
+        "circle-stroke-color": "#ffffff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 10, 1.4]}});
       map.addLayer({id: "pts-lbl", type: "symbol", source: "cities", minzoom: 7, layout: {"text-field": ["get", "n"], "text-font": ["Noto Sans Regular"],
         "text-size": 11, "text-offset": [0.8, 0], "text-anchor": "left", "text-optional": true}, paint: LBL[store.base] || LBL.escuro});
       map.addLayer({id: "cl", type: "circle", source: "cities-cl", filter: ["has", "point_count"], paint: {
-        "circle-color": ["step", ["get", "point_count"], "#8FA3F3", 8, "#5F7BEA", 20, "#3D5AD6"], "circle-radius": ["step", ["get", "point_count"], 14, 8, 18, 20, 24],
-        "circle-stroke-color": "#fff", "circle-stroke-width": 2}});
+        "circle-color": MAPC.cl, "circle-opacity": 0.9, "circle-radius": ["step", ["get", "point_count"], 11, 8, 14, 20, 18],
+        "circle-stroke-color": "#fff", "circle-stroke-width": 1.2}});
       map.addLayer({id: "cl-n", type: "symbol", source: "cities-cl", filter: ["has", "point_count"], layout: {"text-field": ["get", "point_count_abbreviated"],
-        "text-font": ["Noto Sans Regular"], "text-size": 12}, paint: {"text-color": "#fff"}});
+        "text-font": ["Noto Sans Regular"], "text-size": 11}, paint: {"text-color": "#fff"}});
       map.addLayer({id: "cl-pt", type: "circle", source: "cities-cl", filter: ["!", ["has", "point_count"]], paint: {
-        "circle-radius": 4.5, "circle-color": "#ffffff", "circle-stroke-color": "#3D5AD6", "circle-stroke-width": 1.5}});
+        "circle-radius": 4, "circle-color": ["case", ["==", ["get", "a"], 1], MAPC.aprox, MAPC.pt], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.2}});
       map.addLayer({id: "focus", type: "circle", source: "cities", filter: ["==", ["get", "i"], -1], paint: {
-        "circle-radius": 13, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#7C93F0", "circle-stroke-width": 3}});
+        "circle-radius": 9, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": MAP_TINTA().foco, "circle-stroke-width": 2}});
     };
     const applyLayers = () => {
       if (!ready) return;
@@ -1442,6 +1490,7 @@ const MapPanel = {
         if (map.getLayer(`r-${b}`)) map.setLayoutProperty(`r-${b}`, "visibility", b === k ? "visible" : "none");
       });
       Object.entries(LBL[k] || LBL.escuro).forEach(([prop, v]) => map.setPaintProperty("pts-lbl", prop, v));
+      const t = MAP_TINTA(); map.setPaintProperty("links", "line-color", t.ln); map.setPaintProperty("focus", "circle-stroke-color", t.foco);
     };
     /* troca de tema: mapa base claro ↔ escuro (se o usuário estiver num deles) e limites estaduais */
     watch(() => store.tema, t => {
@@ -1489,6 +1538,7 @@ const MapPanel = {
       map = markRaw(new maplibregl.Map({container: el.value, style: style(), center: [-45, -14], zoom: 3.6, minZoom: 2.5, maxZoom: 17,
         attributionControl: {compact: true}, dragRotate: false, pitchWithRotate: false, cooperativeGestures: false}));
       map.addControl(new maplibregl.NavigationControl({showCompass: false}), "bottom-right");
+      map.addControl(new maplibregl.ScaleControl({maxWidth: 110, unit: "metric"}), "bottom-left");
       map.touchZoomRotate.disableRotation();
       popup = markRaw(new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, maxWidth: "340px"}));
       map.on("error", e => { if (e?.sourceId?.startsWith?.("b-")) { if (++tileErr > 6 && !tileOk) useFallback(); } });
@@ -1551,9 +1601,9 @@ const MapPanel = {
         popup.setLngLat([r.lon, r.lat]).setHTML(tipCity(rowsEff.value[r.i])).addTo(map); }
     });
 
-    return {el, offline, semMapa, radius, layers: store.layers, sim: store.sim, bases: BASES, bands: BANDS, enr: ENR,
+    return {el, offline, semMapa, radius, temAprox: computed(() => rowsEff.value.some(r => r.aprox)), layers: store.layers, sim: store.sim, bases: BASES, bands: BANDS, enr: ENR,
       base: computed(() => store.base), weight: computed(() => store.weight), setBase, setWeight, fit,
-      layerLabels: {heat: "Calor", cities: "Cidades", hubs: "Almoxarifados", links: "Ligações", realoc: "Realocações", cluster: "Agrupar"}};
+      layerLabels: {hubs: "Almoxarifados", cities: "Cidades", links: "Ligações", heat: "Calor", cluster: "Agrupar", realoc: "Realocações"}};
   },
 };
 
