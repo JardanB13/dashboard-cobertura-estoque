@@ -40,6 +40,10 @@ Gráficos de material aplicado e retirado por tecnologia (mesmas planilhas de ap
 
 Grava `material.js` (só totais por região, tecnologia e modelo).
 
+Material retirado do mês pelo relatório **RETIRADOS ANALÍTICO** (CSV, um por região; inclui INVENTARIO-CLIENTES, como no Power BI):
+
+    python atualizar_retirados.py --regiao ne RETIRADOS_NORDESTE.csv --regiao ss RETIRADOS_SUL.csv --regiao no RETIRADOS_NORTE.csv
+
 RM e DM do mês (relatório "Saldo de saídas RM/DM - Analítico", um ou mais arquivos):
 
     python atualizar_rmdm.py "C:\caminho\RM-DM_Nordeste.xlsx" "C:\caminho\RM-DM_Sul_Norte.xlsx"
