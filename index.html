@@ -1753,7 +1753,7 @@ const CobStats = {
 };
 
 /* Shell: navegação lateral (região + seções) e barra superior fixa */
-const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Movimentação e material"}];
+const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Material aplicado e retirado"}];
 const MES_TXT = "", ANO_TXT = "";   /* mês vem do filtro (mesTxt) */
 const aplReg = k => { const e = eqSum(BASE_ROWS.filter(r => !k || REG(r.h) === k)), fo = k ? (EQ.meta.foraReg || {})[k] || {} : EQ.meta.fora || {};
   return e.n + e.r + (fo.n || 0) + (fo.r || 0); };
@@ -1907,9 +1907,8 @@ createApp({
             </safe-block>
           <safe-block nome="a triagem dos retirados"><tri-panel></tri-panel></safe-block>
           <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
-          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material</h2>
+          <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Material aplicado e retirado</h2>
           <div class="ma-sec">
-            <safe-block nome="o gráfico de RM, DM e aplicados"><mov-chart></mov-chart></safe-block>
             <safe-block nome="o filtro de material"><mat-sec></mat-sec></safe-block>
           </div>
         </main>
