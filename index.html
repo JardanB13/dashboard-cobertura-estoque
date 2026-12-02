@@ -1493,6 +1493,12 @@ const MapPanel = {
       popup = markRaw(new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 10, maxWidth: "340px"}));
       map.on("error", e => { if (e?.sourceId?.startsWith?.("b-")) { if (++tileErr > 6 && !tileOk) useFallback(); } });
       map.on("sourcedata", e => { if (e.sourceId?.startsWith?.("b-") && e.tile) tileOk++; });
+      /* crédito do mapa (exigido pela Esri/OpenStreetMap): só o botão "i"; o texto aparece ao clicar nele */
+      let creditoAberto = false;   /* depois que a pessoa clica no "i", o MapLibre controla sozinho */
+      const fechaCredito = () => { if (creditoAberto) return;
+        el.value?.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact-show").forEach(a => a.classList.remove("maplibregl-compact-show")); };
+      el.value?.addEventListener("click", e => { if (e.target.closest?.(".maplibregl-ctrl-attrib-button")) creditoAberto = true; }, true);
+      ["load", "sourcedata", "styledata", "idle"].forEach(ev => map.on(ev, fechaCredito));
       map.on("load", () => {
         addData(); ready = true; updateHeat(); syncMarkers(); applyLayers(); fit(false);
         // fallback de segurança: se nenhum tile carregar em 6 s, usa a malha do IBGE
