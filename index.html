@@ -1347,14 +1347,6 @@ const MapPanel = {
         <span>Este visualizador bloqueia o processamento do mapa em segundo plano. Abra o arquivo HTML direto no navegador (duplo clique) ou o link publicado. O restante do painel funciona normalmente.</span></div>
       <div v-if="offline" class="ov notice" role="status">O mapa de ruas não carregou nesta visualização (sem acesso ao servidor de mapas). Exibindo os limites estaduais do IBGE; abra o arquivo HTML no navegador para ver o mapa completo.</div>
       <div v-if="sim.on" class="ov simhint">Arraste as sedes para simular</div>
-      <div v-if="!semMapa" class="ov map-leg" aria-label="Legenda do mapa">
-        <span v-if="layers.hubs"><i class="lg-hub"></i>Almoxarifado</span>
-        <span v-if="layers.cities"><i class="lg-pt"></i>Cidade atendida</span>
-        <span v-if="layers.cities && temAprox"><i class="lg-pt aprox"></i>Localização aproximada</span>
-        <span v-if="layers.links"><i class="lg-ln"></i>Ligação ao almoxarifado</span>
-        <span v-if="layers.realoc"><i class="lg-ln re"></i>Realocação sugerida</span>
-        <span v-if="layers.heat"><i class="lg-heat"></i>Concentração de lojas</span>
-      </div>
     </div>`,
   setup() {
     const el = ref(null), offline = ref(false);
@@ -1601,7 +1593,7 @@ const MapPanel = {
         popup.setLngLat([r.lon, r.lat]).setHTML(tipCity(rowsEff.value[r.i])).addTo(map); }
     });
 
-    return {el, offline, semMapa, radius, temAprox: computed(() => rowsEff.value.some(r => r.aprox)), layers: store.layers, sim: store.sim, bases: BASES, bands: BANDS, enr: ENR,
+    return {el, offline, semMapa, radius, layers: store.layers, sim: store.sim, bases: BASES, bands: BANDS, enr: ENR,
       base: computed(() => store.base), weight: computed(() => store.weight), setBase, setWeight, fit,
       layerLabels: {hubs: "Almoxarifados", cities: "Cidades", links: "Ligações", heat: "Calor", cluster: "Agrupar", realoc: "Realocações"}};
   },
