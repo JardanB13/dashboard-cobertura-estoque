@@ -44,6 +44,14 @@ Material retirado do mês pelo relatório **RETIRADOS ANALÍTICO** (CSV, um por 
 
     python atualizar_retirados.py --regiao ne RETIRADOS_NORDESTE.csv --regiao ss RETIRADOS_SUL.csv --regiao no RETIRADOS_NORTE.csv
 
+Triagem dos retirados (cartão "Equipamentos testados" e quadro "Resultado dos testes no almoxarifado"),
+pelo relatório **CONVERSÃO ANALÍTICO** (CSV, um ou mais por região; cada mês dos arquivos substitui o mesmo mês):
+
+    python atualizar_triagem.py --regiao ne CONVERSAO_NORDESTE.csv --regiao ss CONVERSAO_SUL.csv --regiao no CONVERSAO_NORTE.csv
+
+Testado = retirado (`RET-`) convertido no almoxarifado no mês, uma vez por N° de série (destino final).
+Aprovado = convertido para `REAP-`/`REA-`; categoria OBSOLETO vai à parte. Grava em `conversao.js` (chave `triagem`).
+
 RM e DM do mês (relatório "Saldo de saídas RM/DM - Analítico", um ou mais arquivos):
 
     python atualizar_rmdm.py "C:\caminho\RM-DM_Nordeste.xlsx" "C:\caminho\RM-DM_Sul_Norte.xlsx"

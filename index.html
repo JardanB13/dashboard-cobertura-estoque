@@ -123,6 +123,35 @@ button,select,input{font:inherit;color:inherit}
 .ma-reg{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);
   font:600 .72rem/1 var(--font);letter-spacing:0;color:var(--muted)}
 .ma-vazio{display:grid;gap:4px;padding:22px 20px}
+.tri2{scroll-margin-top:calc(var(--tb-h) + 20px)}
+.tr-ev{display:flex;gap:8px;flex-wrap:wrap}
+.tr-m{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel-2);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.tr-m span{font:500 .7rem/1.2 var(--font);color:var(--muted)} .tr-m b{font:650 .9rem/1.2 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.tr-m small{grid-column:1/-1;font-size:.66rem;color:var(--muted)}
+.tr-m:hover{border-color:var(--line-2)} .tr-m.on{border-color:color-mix(in srgb,var(--c-reap) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-reap) 14%,transparent)}
+.tr-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:0}
+.tr-col{padding:16px 20px 18px;min-width:0}.tr-col+.tr-col{border-left:1px solid var(--line)}
+.tr-col h4{margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 .8rem/1.3 var(--font);color:var(--ink)}
+.tr-col h4 small{font-weight:500;font-size:.68rem;color:var(--muted)}
+.tr-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tr-big b{font:650 1.7rem/1 var(--font);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.tr-big span{font-size:.76rem;color:var(--muted)}.tr-big em{font-style:normal;font-weight:600;color:var(--c-reap)}
+.tr-split{display:flex;gap:3px;height:8px;margin:12px 0 10px;border-radius:99px;overflow:hidden;background:var(--panel-3)}.tr-split i{display:block;min-width:2px}
+.tr-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.tr-list li{display:grid;grid-template-columns:10px 1fr auto 48px;gap:8px;align-items:center;font-size:.76rem;line-height:1.9;color:var(--ink-2)}
+.tr-list i{width:8px;height:8px;border-radius:50%;background:var(--lc)}.tr-list b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.tr-list small{text-align:right;color:var(--muted);font-size:.7rem;font-variant-numeric:tabular-nums}
+.tr-note{margin:12px 0 0;padding:9px 11px;border-radius:var(--r-sm);background:var(--panel-2);font-size:.72rem;line-height:1.45;color:var(--muted)}.tr-note b{color:var(--ink)}
+.tr-tab{display:grid;grid-template-columns:minmax(0,1fr) 64px 118px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:.75rem;color:var(--ink-2)}
+.tr-tab>span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tr-tab small{color:var(--muted);font-size:.68rem}
+.tr-hd{font-size:.68rem;color:var(--muted);padding-top:0}.tr-hd>span:nth-child(2){color:var(--muted)}
+.tr-pc{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tr-bar{flex:1;height:5px;border-radius:99px;background:var(--panel-3);overflow:hidden;max-width:64px}.tr-bar i{display:block;height:100%;border-radius:99px;background:var(--c-reap)}
+.tr-scroll{max-height:290px;overflow:auto}
+.tr-hub{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;border-radius:0}
+.tr-hub:hover{background:var(--panel-2)}.tr-hub.on{background:color-mix(in srgb,var(--c-reap) 12%,transparent)}
+@media (max-width:1100px){.tr-body{grid-template-columns:1fr 1fr}.tr-col:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:760px){.tr-body{grid-template-columns:1fr}.tr-col+.tr-col{border-left:0;border-top:1px solid var(--line)}}
 .ma-h .c2-t{display:grid;gap:4px}.ma-per{font:500 .74rem/1.2 var(--font);color:var(--muted);letter-spacing:.01em}
 .ma-vazio b{font:600 .95rem var(--font);color:var(--ink)} .ma-vazio span{font-size:.8rem;color:var(--muted)}
 .sb-err{border:1px solid var(--crit);background:var(--crit-bg);border-radius:var(--r);padding:16px 18px;color:var(--ink-2);font-size:.82rem}
@@ -268,7 +297,7 @@ button,select,input{font:inherit;color:inherit}
 /* ---------- Equipamentos em campo (cartões KPI) ---------- */
 .kpis{display:block;animation:rise .45s .04s ease both}
 .kg{display:block;min-width:0}
-.kg.eq .kg-c{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:12px}
+.kg.eq .kg-c{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(4,minmax(0,1fr));gap:12px}
 .kpi{position:relative;display:flex;flex-direction:column;min-width:0;padding:.85rem 1rem .8rem;background:var(--panel);border:1px solid var(--line);
   border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;container-type:inline-size;
   transition:transform .15s ease,box-shadow .15s ease,border-color .15s,opacity .2s}
@@ -430,7 +459,7 @@ button,select,input{font:inherit;color:inherit}
 
 /* ---------- Responsivo ---------- */
 @media (max-width:1200px){.mf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:1280px){.kg.eq .kg-c{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.big{grid-column:1/-1}}
+@media (max-width:1280px){.kg.eq .kg-c{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.big{grid-column:1/-1}}
 @media (max-width:1100px){
   .kg.eq .kg-c{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi.big{grid-column:1/-1;grid-row:auto}
@@ -541,6 +570,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const nf0 = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 0});
 const nf1 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const pct = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 0, maximumFractionDigits: 1});
+const pct1 = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1});
 const groupBy = (arr, f) => arr.reduce((m, x) => { const k = f(x); (m.get(k) || m.set(k, []).get(k)).push(x); return m; }, new Map());
 const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const sum = a => a.reduce((s, x) => s + (x || 0), 0);
@@ -721,6 +751,22 @@ const metricCity = r => { const m = store.metric; if (!m) return 1;
   const e = eqOf(r); return e ? METRICS[m].f(e) : 0; };
 const metricHub = (h, rows) => {
   const seen = new Set(); return sum(rows.filter(r => !seen.has(r.key) && seen.add(r.key)).map(metricCity)); };
+/* Triagem dos retirados (conversao.js → triagem, gerado por atualizar_triagem.py): soma o mês pelo filtro atual */
+const TRI = (CONV && CONV.triagem) || {meses: {}, meta: {destinos: []}};
+const TRI_DEF = {REAP: {t: "Aprovado · reaproveitado", c: "var(--c-reap)"}, SUC: {t: "Sucata", c: "#8a94a6"},
+  DET: {t: "Defeito (DET)", c: "var(--c-att)"}, DEF: {t: "Defeito (DEF)", c: "#d9847a"}, OBS: {t: "Obsoleto", c: "#4a4f57"}};
+const triDoMes = (mes, hub = store.f.hub, reg = store.f.reg) => {
+  const M = TRI.meses[mes]; if (!M) return null;
+  const nD = TRI.meta.destinos.length, z = () => Array(nD).fill(0);
+  const blocos = hub ? (M.hubs[hub] ? [[hub, M.hubs[hub]]] : [])
+    : [...Object.entries(M.hubs).filter(([h]) => !reg || REG(h) === reg), ...Object.entries(M.sem || {}).filter(([g]) => !reg || g === reg).map(([g, b]) => ["_" + g, b])];
+  const d = z(), c = {}; let rr = 0;
+  blocos.forEach(([, b]) => { b.d.forEach((q, i) => { d[i] += q; }); rr += b.rr || 0;
+    Object.entries(b.c || {}).forEach(([k, v]) => { const a = c[k] || (c[k] = z()); v.forEach((q, i) => { a[i] += q; }); }); });
+  const n = sum(d), regOk = hub ? M.regs.includes(REG(hub)) : !reg || M.regs.includes(reg);
+  return {n, ap: d[0], d, c, rr, de: M.de, ate: M.ate, ok: regOk,
+    hubs: blocos.filter(([h]) => h[0] !== "_").map(([h, b]) => ({h, n: sum(b.d), ap: b.d[0], rr: b.rr || 0})).filter(x => x.n || x.rr)};
+};
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
 const ST_DEF = {
   instalado: {t: "Instalado no cliente", c: "var(--c-reap)", d: "voltou ao campo"},
@@ -1043,12 +1089,65 @@ const KpiStrip = {
               return {k: "ret", l: "Retirados de clientes", v: est ? nf0.format(est.v) : "–", c: "var(--c-ret)", i: KPI_ICO.ret,
                 s: est ? "Estimativa · média de " + est.meses : "Sem dados de retirados no mês"}; })()
             : {k: "ret", l: "Retirados de clientes", v: nf0.format(e.t), s: "", c: "var(--c-ret)", i: KPI_ICO.ret},
+          (() => { const t = triDoMes(store.f.mes);
+            return t && t.n ? {k: "test", l: "Equipamentos testados", v: nf0.format(t.n), p: t.ap / t.n, c: "var(--c-reap)", i: KPI_ICO.test,
+                s: `${pct1.format(t.ap / t.n)} aprovados como reaproveitados`}
+              : {k: "test", l: "Equipamentos testados", v: "–", c: "var(--c-reap)", i: KPI_ICO.test, s: "Triagem do mês ainda não carregada"}; })(),
         ]},
       ];
     });
     const metric = computed(() => store.metric);
-    const pick = k => { store.metric = store.metric === k ? "" : k; };
+    /* "Equipamentos testados" não guia o mapa (não há dado por cidade): leva ao quadro da triagem */
+    const pick = k => { if (k === "test") { document.getElementById("tri-sec")?.scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"}); return; }
+      store.metric = store.metric === k ? "" : k; };
     return {groups, metric, pick};
+  },
+};
+
+/* Quadro "Triagem dos retirados": destino, tecnologia, almoxarifados e evolução mês a mês (segue mês, região e almoxarifado) */
+const TriPanel = {
+  template: `<section id="tri-sec" class="card2 tri2" aria-label="Triagem dos retirados">
+      <header class="c2-h"><div class="c2-t"><span class="c2-k">Triagem dos retirados · {{ ctx }}</span><b>Resultado dos testes no almoxarifado</b></div>
+        <div class="tr-ev" v-if="evol.length" aria-label="Evolução mês a mês">
+          <button v-for="m in evol" :key="m.k" type="button" class="tr-m" :class="{on: m.k === mes}" @click="setMes(m.k)" :title="'Ver ' + m.t">
+            <span>{{ m.t }}</span><b>{{ m.n ? pct1.format(m.ap / m.n) : "–" }}</b><small>{{ m.n ? nf0.format(m.n) + " testados" : "sem dados" }}</small></button>
+        </div></header>
+      <div v-if="t && t.n" class="tr-body">
+        <div class="tr-col">
+          <h4>Destino dos testados <small>{{ t.de.slice(0, 5) }} a {{ t.ate }}</small></h4>
+          <div class="tr-big"><b>{{ nf0.format(t.n) }}</b><span>testados · <em>{{ pct1.format(t.ap / t.n) }}</em> aprovados</span></div>
+          <div class="tr-split" role="img" :aria-label="dest.map(x => x.t + ' ' + x.q).join(', ')"><i v-for="x in dest" :key="x.k" :style="{flexGrow: x.q, background: x.c}"></i></div>
+          <ul class="tr-list"><li v-for="x in dest" :key="x.k" :style="{'--lc': x.c}"><i></i><span>{{ x.t }}</span><b>{{ nf0.format(x.q) }}</b><small>{{ pct1.format(x.q / t.n) }}</small></li></ul>
+          <p v-if="t.rr" class="tr-note"><b>{{ nf0.format(t.rr) }}</b> equipamentos já reaproveitados foram reprovados num novo teste (REAP → defeito ou sucata).</p>
+        </div>
+        <div class="tr-col">
+          <h4>Aprovação por tecnologia</h4>
+          <div class="tr-tab tr-hd"><span>Tecnologia</span><span>Testados</span><span>Aprovados</span></div>
+          <div v-for="c in cats" :key="c.k" class="tr-tab"><span>{{ c.l }}</span><span>{{ nf0.format(c.n) }}</span>
+            <span class="tr-pc"><i class="tr-bar"><i :style="{width: c.p * 100 + '%'}"></i></i>{{ pct.format(c.p) }}</span></div>
+        </div>
+        <div class="tr-col">
+          <h4>Por almoxarifado <small v-if="!hub">clique para filtrar</small></h4>
+          <div class="tr-tab tr-hd"><span>Almoxarifado</span><span>Testados</span><span>Aprovados</span></div>
+          <div class="tr-scroll"><button v-for="h in hubs" :key="h.h" type="button" class="tr-tab tr-hub" :class="{on: hub === h.h}" @click="toggle(h.h)">
+            <span>{{ h.nome }} <small>{{ h.uf }}</small></span><span>{{ nf0.format(h.n) }}</span>
+            <span class="tr-pc"><i class="tr-bar"><i :style="{width: (h.n ? h.ap / h.n : 0) * 100 + '%'}"></i></i>{{ h.n ? pct.format(h.ap / h.n) : "–" }}</span></button></div>
+        </div>
+      </div>
+      <div v-else class="ma-vazio"><b>Sem triagem para esta seleção</b>
+        <span>{{ t && !t.ok ? "O relatório de conversão deste mês não traz esta região." : "O relatório de conversão (Conversão analítico) de " + mesNome + " ainda não foi carregado." }}</span></div>
+    </section>`,
+  setup() {
+    const mes = computed(() => store.f.mes), t = computed(() => triDoMes(store.f.mes));
+    const dest = computed(() => TRI.meta.destinos.map((k, i) => ({k, ...TRI_DEF[k], q: t.value.d[i]})).filter(x => x.q));
+    const cats = computed(() => Object.entries(t.value.c).map(([k, v]) => ({k, l: CAT_T[k] || k, n: sum(v), p: sum(v) ? v[0] / sum(v) : 0}))
+      .filter(c => c.n && c.k !== "OBSOLETO").sort((a, b) => b.n - a.n));
+    const hubs = computed(() => t.value.hubs.filter(h => h.n).map(h => ({...h, nome: HUB0.get(h.h)?.nome || h.h, uf: HUB0.get(h.h)?.uf || ""})).sort((a, b) => b.n - a.n));
+    const evol = computed(() => MESES_DISP.map(k => { const x = triDoMes(k);
+      return {k, t: (mesTxt(k).split(" ")[0] || k).slice(0, 3), n: x && x.ok ? x.n : 0, ap: x ? x.ap : 0}; }));
+    const ctx = computed(() => (store.f.hub ? HUB0.get(store.f.hub)?.nome : REG_T[store.f.reg] || "Todas as regiões") + " · " + mesTxt(store.f.mes));
+    return {t, mes, dest, cats, hubs, evol, ctx, hub: computed(() => store.f.hub), mesNome: computed(() => mesTxt(store.f.mes).toLowerCase()),
+      toggle: actions.toggleHub, setMes: k => actions.setMes(k), nf0, pct, pct1};
   },
 };
 
@@ -1789,7 +1888,7 @@ const MatSec = {
 
 /* --------------------------------- app -------------------------------- */
 createApp({
-  components: {SideNav, TopBar, CobStats, KpiStrip, MatApl, MatSec, MovChart, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
+  components: {SideNav, TopBar, CobStats, KpiStrip, TriPanel, MatApl, MatSec, MovChart, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
   template: `<div class="shell" :class="{mini}">
       <div class="main-col">
         <top-bar></top-bar>
@@ -1802,6 +1901,7 @@ createApp({
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Equipamentos em campo</h2>
           <safe-block nome="os equipamentos em campo"><kpi-strip></kpi-strip>
             </safe-block>
+          <safe-block nome="a triagem dos retirados"><tri-panel></tri-panel></safe-block>
           <div id="sec-mat" class="sh-anc" aria-hidden="true"></div>
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></i>Movimentação e material</h2>
           <div class="ma-sec">
