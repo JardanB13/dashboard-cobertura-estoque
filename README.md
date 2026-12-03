@@ -59,7 +59,15 @@ RM e DM do mês (relatório "Saldo de saídas RM/DM - Analítico", um ou mais ar
 Só contratos de operação (OP…); conta documentos distintos de requisição (RM) e devolução (DM) por região
 e grava em `conversao.js` (campos `docs` e `docsMeta`), sem mexer na triagem.
 
-Depois suba `equipamentos.js`, `material.js` e `conversao.js` (Add file → Upload files → Commit changes). O site atualiza sozinho em ~1 minuto.
+Aba **Análise - IV Colaborador** (inventário de colaborador desligado; abas no topo do painel), pela planilha
+"Analise - IV colaborador.xlsx" — usa os últimos 3 meses de desligamento da planilha (`--meses N` muda):
+
+    python atualizar_iv.py "C:\caminho\Analise - IV colaborador.xlsx"
+
+Grava `iv.js` só com totais por mês, UF, cidade, função e nível de criticidade (leves até R$ 200,00,
+médias de R$ 200,01 a R$ 800,00, graves acima de R$ 800,00): nenhum nome, e-mail ou linha de colaborador.
+
+Depois suba `equipamentos.js`, `material.js` `conversao.js` e `iv.js` (Add file → Upload files → Commit changes). O site atualiza sozinho em ~1 minuto.
 
 **Nunca suba as planilhas do SINAPSE**: elas têm nome e CPF/CNPJ de clientes. O `.gitignore` bloqueia `.xlsx`/`.csv`, e os scripts gravam no site apenas totais por cidade/almoxarifado.
 
