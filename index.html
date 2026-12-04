@@ -1176,7 +1176,7 @@ const KpiStrip = {
 ] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
-          EQ.meta.semRetirados ? (() => { const est = retEstimado(rows, semFiltro);
+          EQ.meta.semRetirados && !(EQ.meta.retBI && semFiltro) ? (() => { const est = retEstimado(rows, semFiltro);
               /* mês sem retirados no relatório: valor estimado (média dos meses vizinhos), mesmo formato dos outros cartões */
               const pt = est && apl ? Math.min(1, est.v / apl) : null;
               return {k: "ret", l: "Retirados de clientes", v: est ? nf0.format(est.v) : "–", c: "var(--c-ret)", i: KPI_ICO.ret, p: pt,

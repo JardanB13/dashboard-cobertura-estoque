@@ -44,6 +44,15 @@ Material retirado do mês pelo relatório **RETIRADOS ANALÍTICO** (CSV, um por 
 
     python atualizar_retirados.py --regiao ne RETIRADOS_NORDESTE.csv --regiao ss RETIRADOS_SUL.csv --regiao no RETIRADOS_NORTE.csv
 
+**Números iguais aos do Power BI** (APLICADOS e RETIRADOS ANALÍTICO exportados do BI, um CSV por região, vários meses):
+
+    python atualizar_bi.py --aplicados ne APLICADOS_NE.csv --aplicados ss APLICADOS_SS.csv --aplicados no APLICADOS_NORTE.csv --retirados ne RETIRADOS_NE.csv --retirados ss RETIRADOS_SS.csv --corte ne=2026-11-09 --corte ss=2026-11-04 --corte no=2026-11-04
+
+Filtros do BI: todas as linhas, mês pela data de baixa do protocolo, categoria da própria planilha. Cada mês do arquivo
+substitui o mesmo mês do painel; no mês do `--corte` (painel já tem o SINAPSE a partir daquela data) entram só os dias
+do BI antes do corte, somados ao que já está. Atualiza `material.js` e os totais da visão geral em `equipamentos.js`
+(o BI não traz cidade: o mapa segue com o detalhe do SINAPSE e a diferença entra em "fora do mapa", campo `ajusteBI`).
+
 Triagem dos retirados (cartão "Equipamentos testados" e quadro "Resultado dos testes no almoxarifado"),
 pelo relatório **CONVERSÃO ANALÍTICO** (CSV, um ou mais por região; cada mês dos arquivos substitui o mesmo mês):
 
