@@ -1834,11 +1834,11 @@ const CobStats = {
       const nHubs = store.f.hub ? 1 : HUBS0.filter(h => !store.f.reg || REG(h.id) === store.f.reg).length;
       const nUf = new Set(rows.map(r => r.uf)).size;
       const ctx = store.f.hub ? HUB0.get(store.f.hub)?.nome : REG_T[store.f.reg] || "Todas as regiões";
-      /* RM + DM do mês: documentos distintos por região; em meses do relatório analítico, equipamentos requisitados (só RM) */
+      /* RM + DM do mês: documentos distintos por região (mês sem o relatório RM/DM: "–") */
       const dmes = docsDoMes(), docs = dmes.docs || {}, regAtual = store.f.hub ? REG(store.f.hub) : store.f.reg;
-      const emEquip = dmes.meta?.unidade === "equipamentos", temDocs = Object.keys(docs).length > 0;
+      const temDocs = Object.keys(docs).length > 0;
       const totDocs = sum(Object.entries(docs).filter(([g]) => !regAtual || g === regAtual).map(([, d]) => (d.RM || 0) + (d.DM || 0)));
-      const tipoDoc = emEquip ? "RM · equipamentos" : "RM + DM";
+      const tipoDoc = "RM + DM";
       return [
         {k: "hub", l: nHubs === 1 ? "Almoxarifado" : "Almoxarifados", v: nf0.format(nHubs), c: "var(--navy)", i: COB_ICO.hub,
           s: ctx + " · " + nUf + (nUf === 1 ? " estado" : " estados")},
@@ -1848,7 +1848,7 @@ const CobStats = {
         store.f.hub
           ? {k: "doc", l: "Requisições · " + REG_T[regAtual], v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
               s: temDocs ? tipoDoc + " · total da região (o relatório não separa por almoxarifado)" : "Sem dados no mês"}
-          : {k: "doc", l: emEquip ? "Equipamentos requisitados" : "Requisições atendidas", v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
+          : {k: "doc", l: "Requisições atendidas", v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
               s: !temDocs ? "Sem dados no mês" : nHubs ? tipoDoc + " · média de " + nf1.format(totDocs / nHubs) + " por almoxarifado" : tipoDoc},
         (() => { const tot = sum(Object.values(EQUIPES)), r = regAtual && EQUIPES[regAtual] != null ? regAtual : "";
           return {k: "eqp", l: "Equipes" + (r ? " · " + REG_T[r] : " por região"), v: nf0.format(r ? EQUIPES[r] : tot), c: "#b45309", i: COB_ICO.eqp,

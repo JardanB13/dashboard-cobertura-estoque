@@ -32,7 +32,7 @@ Mês a partir dos relatórios **ANALÍTICO** (CSV: APLICADOS ANALÍTICO + REQUIS
     python atualizar_analitico.py --regiao ne APLICADOS_NE.csv --regiao ss APLICADOS_SS.csv --regiao no APLICADOS_NORTE.csv --requisicoes REQ_NE.csv REQ_SS.csv REQ_NORTE.csv --cidades EXTRATO1.xlsx EXTRATO2.xlsx
 
 Esses CSVs não têm cidade (vem do N° de série nos extratos SINAPSE de `--cidades`; sem a série, a sede do
-almoxarifado), nem retirados, nem documento de RM/DM: o mês mostra "equipamentos requisitados" (só RM).
+almoxarifado), nem retirados, nem documento de RM/DM: o cartão "Requisições atendidas" do mês fica "–" até entrar o relatório RM/DM (atualizar_rmdm.py).
 
 Gráficos de material aplicado e retirado por tecnologia (mesmas planilhas de aplicados + DE PARA):
 

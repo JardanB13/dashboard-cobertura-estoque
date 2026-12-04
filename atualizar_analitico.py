@@ -13,8 +13,8 @@ Regras:
   - Esses CSVs não têm a cidade: ela vem do N° de série em extratos SINAPSE do mesmo período (--cidades, com
     "Município" e "N° Serie"); sem a série, a cidade-sede do almoxarifado do projeto.
   - O relatório não traz retirados: o mês fica marcado com semRetirados (o painel mostra "sem dados").
-  - Requisições: equipamentos entregues (quantidade_executada) por região, unidade "equipamentos";
-    o relatório não tem número de documento nem devoluções (DM).
+  - Requisições: não entram (o REQUISIÇÃO ANALÍTICO não tem documento nem DM); o cartão "Requisições atendidas"
+    vem do relatório RM/DM (atualizar_rmdm.py).
 """
 import importlib.util, json, re, sys
 from pathlib import Path
@@ -136,24 +136,14 @@ def main(aplicados, requisicoes, cidades):
                      "meses": [{"k": chave, "t": MESES_EXT[mes.month - 1], "d": dd}], "mod": {chave: mods}}
     mat = am.mesclar(blocos)
 
-    # ---- requisições (conversao.js -> docsMes)
+    # Requisições: o REQUISIÇÃO ANALÍTICO não tem documento nem DM, então não entra no painel
+    # (o cartão "Requisições atendidas" usa só o relatório RM/DM, via atualizar_rmdm.py)
     docs = {}
     if requisicoes:
-        r = pd.concat([ler_csv(f) for f in requisicoes], ignore_index=True)
-        r = r[r["contrato"].str.upper().str.startswith("OP")]
-        r["reg"] = r["base"].map(lambda b: "no" if "NORTE" in b.upper() else "ss" if "SUL" in b.upper() else "ne")
-        r["q"] = pd.to_numeric(r["quantidade_executada"], errors="coerce").fillna(0)
-        rd = pd.to_datetime(r["data_movimentacao_rmdm"], errors="coerce")
-        docs = {g: {"RM": int(x["q"].sum())} for g, x in r.groupby("reg")}
-        conv = ae.carregar_js("conversao.js")
-        conv.setdefault("docsMes", {})[chave] = {"docs": docs, "meta": {
-            "periodo": periodo, "de": f"{rd.min():%d/%m/%Y}", "ate": f"{rd.max():%d/%m/%Y}", "unidade": "equipamentos",
-            "fonte": "SINAPSE · REQUISIÇÃO ANALÍTICO · equipamentos serializados entregues (sem documento nem DM)"}}
-        (RAIZ / "conversao.js").write_text("/* gerado automaticamente — não editar à mão */\nwindow.DADOS_CONVERSAO = "
-                                           + json.dumps(conv, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        print("   aviso: --requisicoes ignorado (use atualizar_rmdm.py com o relatório Saldo de saídas RM/DM)")
 
     t = eq["meta"]["tot"]
-    print(f"OK · {periodo}: {t['n']} novos, {t['r']} reaproveitados, {t['o']} obsoletos aplicados · requisitados {docs}")
+    print(f"OK · {periodo}: {t['n']} novos, {t['r']} reaproveitados, {t['o']} obsoletos aplicados")
     print(f"   meses em equipamentos.js: {', '.join(ordem)} · em material.js: {', '.join(mat['meta']['meses'])}")
     for g in ("ne", "ss", "no"):
         x = a[a["regm"] == g]
