@@ -102,7 +102,7 @@ def main():
                        for n, _, _ in NIVEIS},
         })
     dados = {
-        "meta": {"titulo": "Análise - IV Colaborador", "fonte": a.planilha.name,
+        "meta": {"titulo": "Inventário de desligamento Zaaz Proxxima", "fonte": a.planilha.name,
                  "geradoEm": datetime.now().strftime("%d/%m/%Y %H:%M"),
                  "niveis": [{"k": n, "t": t} for n, t, _ in NIVEIS]},
         "meses": saida,
