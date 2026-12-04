@@ -2071,7 +2071,6 @@ const IvPage = {
         <div class="iv-b iv-bars"><div v-for="x in cidade" :key="x.k" class="iv-bar"><span :title="x.k">{{ x.k }}</span>
           <div class="iv-tr"><i :style="{width: x.w + '%'}"></i><b>{{ x.n }} <em>· {{ brl.format(x.v) }}</em></b></div></div></div>
       </section>
-      <p class="iv-nota">Fonte: planilha {{ fonte }} · atualizado em {{ gerado }} · só totais (sem dados individuais de colaboradores).</p>
     </template>`,
   setup() {
     const meses = IV ? IV.meses : [], sel = ref("");
@@ -2100,8 +2099,7 @@ const IvPage = {
     const cidade = computed(() => { const s = ivSoma(lista.value, "cidade"), max = Math.max(1, ...Object.values(s).map(x => x[0]));
       return Object.entries(s).map(([k, [n, v]]) => ({k, n, v, w: n / max * 70})).sort((a, b) => b.n - a.n || b.v - a.v); });
     const periodo = meses.length ? `${meses[0].t.slice(0, 3)} a ${meses[meses.length - 1].t.slice(0, 3)}/${meses[meses.length - 1].a}` : "";
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, cidade, periodo, brl, pct,
-      fonte: IV ? IV.meta.fonte : "", gerado: IV ? IV.meta.geradoEm : ""};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, cidade, periodo, brl, pct};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
