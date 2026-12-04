@@ -1835,9 +1835,12 @@ const CobStats = {
       const ctx = store.f.hub ? HUB0.get(store.f.hub)?.nome : REG_T[store.f.reg] || "Todas as regiões";
       /* RM + DM do mês: documentos distintos por região (mês sem o relatório RM/DM: "–") */
       const dmes = docsDoMes(), docs = dmes.docs || {}, regAtual = store.f.hub ? REG(store.f.hub) : store.f.reg;
-      const temDocs = Object.keys(docs).length > 0;
-      const totDocs = sum(Object.entries(docs).filter(([g]) => !regAtual || g === regAtual).map(([, d]) => (d.RM || 0) + (d.DM || 0)));
-      const tipoDoc = "RM + DM";
+      /* mês só com o total geral (outubro: gráfico do Power BI, sem região): vale só na visão geral */
+      const soTotal = !Object.keys(docs).length && dmes.meta?.total != null;
+      const temDocs = soTotal ? !regAtual : Object.keys(docs).length > 0;
+      const totDocs = soTotal ? dmes.meta.total : sum(Object.entries(docs).filter(([g]) => !regAtual || g === regAtual).map(([, d]) => (d.RM || 0) + (d.DM || 0)));
+      const tipoDoc = soTotal ? "Power BI · total de todas as regiões" : "RM + DM";
+      const semDados = soTotal ? "O Power BI do mês traz só o total de todas as regiões" : "Sem dados no mês";
       return [
         {k: "hub", l: nHubs === 1 ? "Almoxarifado" : "Almoxarifados", v: nf0.format(nHubs), c: "var(--navy)", i: COB_ICO.hub,
           s: ctx + " · " + nUf + (nUf === 1 ? " estado" : " estados")},
@@ -1846,9 +1849,9 @@ const CobStats = {
         /* RM/DM só existem por região: com um almoxarifado escolhido, mostra o total da região dele (sem média por loja) */
         store.f.hub
           ? {k: "doc", l: "Requisições · " + REG_T[regAtual], v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
-              s: temDocs ? tipoDoc + " · total da região (o relatório não separa por almoxarifado)" : "Sem dados no mês"}
+              s: temDocs ? tipoDoc + " · total da região (o relatório não separa por almoxarifado)" : semDados}
           : {k: "doc", l: "Requisições atendidas", v: temDocs ? nf0.format(totDocs) : "–", c: "#0f766e", i: COB_ICO.doc,
-              s: !temDocs ? "Sem dados no mês" : nHubs ? tipoDoc + " · média de " + nf1.format(totDocs / nHubs) + " por almoxarifado" : tipoDoc},
+              s: !temDocs ? semDados : nHubs ? tipoDoc + " · média de " + nf1.format(totDocs / nHubs) + " por almoxarifado" : tipoDoc},
       ];
     });
     const reg = computed(() => store.f.hub ? REG(store.f.hub) : store.f.reg);
