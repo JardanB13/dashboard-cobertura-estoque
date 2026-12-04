@@ -589,12 +589,11 @@ button,select,input{font:inherit;color:inherit}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.38/vue.global.prod.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script src="cobertura.js"></script>
-<script src="equipamentos.js"></script>
-<script src="conversao.js"></script>
-<script src="material.js"></script>
-<script src="ufs.js"></script>
-<script src="iv.js" onerror="window.DADOS_IV=null"></script>
+<!-- dados sempre na versão mais recente (o GitHub Pages deixa o navegador guardar os .js por 10 min) -->
+<script>(function () { var v = Date.now();
+  ["cobertura.js", "equipamentos.js", "conversao.js", "material.js", "ufs.js"].forEach(function (f) {
+    document.write('<script src="' + f + '?v=' + v + '"><\/script>'); });
+  document.write('<script src="iv.js?v=' + v + '" onerror="window.DADOS_IV=null"><\/script>'); })();</script>
 <script>
 "use strict";
 /* ==========================================================================
