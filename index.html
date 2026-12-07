@@ -552,6 +552,9 @@ button,select,input{font:inherit;color:inherit}
 .iv-line circle.off{opacity:.35}
 .iv-line .vl{font:600 13px var(--font);fill:var(--ink);font-variant-numeric:tabular-nums}
 .iv-line .xl{font:500 12px var(--font);fill:var(--muted)}
+.iv-line .xs{font:400 11px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}
+.iv-line .md{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 5;opacity:.7}
+.iv-line .mdt{font:500 11px var(--font);fill:var(--muted)}
 .iv-dn{display:grid;justify-items:center;gap:14px}
 .iv-dn svg{width:190px;height:190px}
 .iv-dn .tr{fill:none;stroke:var(--line-2);stroke-width:16}
@@ -2066,10 +2069,17 @@ const IvPage = {
             <span>{{ tot.p }} {{ tot.p === 1 ? "colaborador" : "colaboradores" }} com pendência</span></div>
         </div>
       </section>
-      <section class="card2" aria-label="Quantitativo de desligamentos e valores pendentes por cidade">
-        <header class="c2-h"><div class="c2-t"><b>Quantitativo de desligamentos e valores pendentes por cidade</b></div></header>
-        <div class="iv-b iv-bars"><div v-for="x in cidade" :key="x.k" class="iv-bar"><span :title="x.k">{{ x.k }}</span>
-          <div class="iv-tr"><i :style="{width: x.w + '%'}"></i><b>{{ x.n }} <em>· {{ brl.format(x.v) }}</em></b></div></div></div>
+      <section class="card2" aria-label="Média de perda por colaborador com pendência">
+        <header class="c2-h"><div class="c2-t"><b>Média de perda por colaborador com pendência</b><span class="c2-k">Valor pendente ÷ colaboradores com pendência, por mês de desligamento</span></div></header>
+        <div class="iv-b iv-line" role="img" :aria-label="media.aria"><svg :viewBox="'0 0 ' + media.W + ' ' + media.H">
+          <line v-for="g in media.grade" :key="g" class="gl" :x1="0" :x2="media.W" :y1="g" :y2="g"></line>
+          <line v-if="media.ref != null" class="md" :x1="0" :x2="media.W" :y1="media.ref" :y2="media.ref"></line>
+          <text v-if="media.ref != null" class="mdt" :x="media.W" :y="media.ref - 6" text-anchor="end">Média do período {{ brl.format(media.mp) }}</text>
+          <path class="ar" :d="media.area"></path><path class="ln" :d="media.path"></path>
+          <g v-for="p in media.pts" :key="p.k"><circle :class="{off: sel && sel !== p.k}" :cx="p.x" :cy="p.y" r="6"></circle>
+            <text class="vl" :x="p.x" :y="p.y - 14" text-anchor="middle">{{ p.p ? brl.format(p.v) : "Sem pendência" }}</text>
+            <text class="xl" :x="p.x" :y="media.H - 20" text-anchor="middle">{{ p.t }}</text>
+            <text class="xs" :x="p.x" :y="media.H - 4" text-anchor="middle">{{ brl.format(p.valor) }} ÷ {{ p.p }} {{ p.p === 1 ? "colaborador" : "colaboradores" }}</text></g></svg></div>
       </section>
     </template>`,
   setup() {
@@ -2096,10 +2106,20 @@ const IvPage = {
     const niveis = computed(() => { const s = ivSoma(lista.value, "niveis"), {p, v} = tot.value;
       return (IV ? IV.meta.niveis : []).map(x => { const [n, val] = s[x.k] || [0, 0];
         return {k: x.k, t: x.t.startsWith("R$") ? x.t : x.t.charAt(0).toLowerCase() + x.t.slice(1), c: IV_NIV_COR[x.k], n, v: val, pn: p ? n / p : 0, pv: v ? val / v : 0}; }); });
-    const cidade = computed(() => { const s = ivSoma(lista.value, "cidade"), max = Math.max(1, ...Object.values(s).map(x => x[0]));
-      return Object.entries(s).map(([k, [n, v]]) => ({k, n, v, w: n / max * 70})).sort((a, b) => b.n - a.n || b.v - a.v); });
+    /* média de perda por colaborador com pendência: valor ÷ pendências, mês a mês (linha sobe e desce) */
+    const media = computed(() => {
+      const W = 640, H = 270, top = 34, base = H - 46, pad = 70;
+      const vals = meses.map(m => (m.pend ? m.valor / m.pend : 0)), max = Math.max(1, ...vals) * 1.15;
+      const tp = sum(meses.map(m => m.pend)), mp = tp ? sum(meses.map(m => m.valor)) / tp : null;
+      const pts = meses.map((m, i) => ({k: m.k, t: m.t, v: vals[i], valor: m.valor, p: m.pend,
+        x: meses.length > 1 ? pad + i * (W - 2 * pad) / (meses.length - 1) : W / 2, y: base - (vals[i] / max) * (base - top)}));
+      const path = pts.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" ");
+      const area = pts.length ? `${path} L${pts[pts.length - 1].x} ${base} L${pts[0].x} ${base} Z` : "";
+      return {W, H, pts, path, area, mp, ref: mp == null ? null : base - (mp / max) * (base - top), grade: [top, (top + base) / 2, base],
+        aria: pts.map(p => `${p.t}: ${brl.format(p.v)} por colaborador com pendência`).join("; ")};
+    });
     const periodo = meses.length ? `${meses[0].t.slice(0, 3)} a ${meses[meses.length - 1].t.slice(0, 3)}/${meses[meses.length - 1].a}` : "";
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, cidade, periodo, brl, pct};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, media, periodo, brl, pct};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
