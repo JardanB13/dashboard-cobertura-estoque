@@ -13,6 +13,8 @@ Regras:
   - Reaproveitado reprovado no reteste = material de origem "REAP-" convertido para SUC, DET ou DEF.
   - Almoxarifado pelo nome do projeto (ex.: CAMPINA-GRANDE-PB, OP-OSASCO, ALM-VARJOTA); sem almoxarifado
     no cadastro (ex.: OP-SANTA-RITA) entra só no total da região do arquivo.
+  --bi: conta como o Power BI (toda conversão do mês, de qualquer origem, uma por linha; destino pela
+    condicao_convertida: REAPROVEITADO, DESUSO, DEFEITO). Usado a partir de novembro/2026.
 Vão para o site apenas totais por almoxarifado e tecnologia (nenhuma série ou nome de funcionário).
 """
 import json, re, sys, unicodedata
@@ -58,7 +60,11 @@ def main(pares):
     T = tri.setdefault("triagem", {"meses": {}})
     T["meta"] = {"destinos": DEST, "fonte": "SINAPSE · Conversão analítico · retirados (RET-) convertidos no almoxarifado, por N° de série"}
     for mes, m in d.groupby("mes"):
-        r = m[m["de"] == "RET"].sort_values("dt", kind="stable").drop_duplicates(["numero_serie_convertido"], keep="last").copy()
+        if BI:   # regra do Power BI: toda conversão do mês (qualquer origem, cada linha), destino pela condição convertida
+            r = m.copy()
+            r["para"] = r["condicao_convertida"].str.strip().str.upper().map({"REAPROVEITADO": "REAP", "DESUSO": "SUC", "DEFEITO": "DET"})
+        else:
+            r = m[m["de"] == "RET"].sort_values("dt", kind="stable").drop_duplicates(["numero_serie_convertido"], keep="last").copy()
         r["dest"] = r["para"].where(r["cat"] != "OBSOLETO", "OBS")
         r = r[r["dest"].isin(DEST)]
         rr = m[(m["de"] == "REAP") & m["para"].isin(["SUC", "DET", "DEF"])].drop_duplicates("numero_serie_convertido", keep="last")
@@ -87,6 +93,8 @@ def main(pares):
 
 if __name__ == "__main__":
     a, pares = sys.argv[1:], []
+    BI = "--bi" in a
+    if BI: a.remove("--bi")
     while a[:1] == ["--regiao"] and len(a) >= 3:
         if a[1] not in REGS: sys.exit(f"Região inválida: {a[1]} (use ne, ss ou no)")
         pares.append((a[1], a[2])); a = a[3:]
