@@ -1842,7 +1842,7 @@ const CobStats = {
       const soTotal = !Object.keys(docs).length && dmes.meta?.total != null;
       const temDocs = soTotal ? !regAtual : Object.keys(docs).length > 0;
       const totDocs = soTotal ? dmes.meta.total : sum(Object.entries(docs).filter(([g]) => !regAtual || g === regAtual).map(([, d]) => (d.RM || 0) + (d.DM || 0)));
-      const tipoDoc = soTotal ? "Power BI · total de todas as regiões" : "RM + DM";
+      const tipoDoc = "RM + DM";
       const semDados = soTotal ? "O Power BI do mês traz só o total de todas as regiões" : "Sem dados no mês";
       return [
         {k: "hub", l: nHubs === 1 ? "Almoxarifado" : "Almoxarifados", v: nf0.format(nHubs), c: "var(--navy)", i: COB_ICO.hub,
