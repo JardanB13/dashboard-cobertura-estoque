@@ -559,7 +559,7 @@ button,select,input{font:inherit;color:inherit}
 .iv-col .bs{stroke:var(--line-2);stroke-width:1}
 .iv-col .cl{fill:var(--b3);opacity:.85}
 .iv-col g.off .cl{opacity:.3}
-.iv-col .vl{font:700 14px var(--font);fill:var(--ink);font-variant-numeric:tabular-nums}
+.iv-col .vl{font:700 14px var(--font);fill:var(--ink);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .iv-col .xl{font:600 12px var(--font);fill:var(--ink)}
 .iv-col .xs{font:400 11px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}
 .iv-col .md{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 5;opacity:.7}
@@ -2084,6 +2084,8 @@ const IvPage = {
         <header class="c2-h"><div class="c2-t"><b>Média de perda por colaborador com pendência</b><span class="c2-k">Valor pendente ÷ colaboradores com pendência, por mês de desligamento</span></div></header>
         <div class="iv-b iv-col" role="img" :aria-label="media.aria"><svg :viewBox="'0 0 ' + media.W + ' ' + media.H">
           <line class="bs" :x1="0" :x2="media.W" :y1="media.base" :y2="media.base"></line>
+          <line v-if="media.ref != null" class="md" :x1="0" :x2="media.W" :y1="media.ref" :y2="media.ref"></line>
+          <text v-if="media.ref != null" class="mdt" :x="media.W" :y="media.ref - 6" text-anchor="end">Média do período {{ brl.format(media.mp) }}</text>
           <g v-for="p in media.pts" :key="p.k" :class="{off: sel && sel !== p.k}">
             <rect class="cl" :x="p.x - media.bw / 2" :y="p.y" :width="media.bw" :height="media.base - p.y" rx="8"></rect>
             <text class="vl" :x="p.x" :y="p.y - 12" text-anchor="middle">{{ brl.format(p.v) }}</text>
@@ -2091,8 +2093,7 @@ const IvPage = {
             <text class="xs" :x="p.x" :y="media.base + 40" text-anchor="middle">{{ brl.format(p.valor) }} ÷ {{ p.p }} {{ p.p === 1 ? "colaborador" : "colaboradores" }}</text></g>
           <g v-for="d in media.var" :key="d.k"><rect :class="['vp', d.up ? 'up' : 'dn']" :x="d.x - 34" :y="d.y - 13" width="68" height="24" rx="12"></rect>
             <text :class="['vt', d.up ? 'up' : 'dn']" :x="d.x" :y="d.y + 4" text-anchor="middle">{{ d.up ? "▲" : "▼" }} {{ d.t }}</text></g>
-          <line v-if="media.ref != null" class="md" :x1="0" :x2="media.W" :y1="media.ref" :y2="media.ref"></line>
-          <text v-if="media.ref != null" class="mdt" :x="media.W" :y="media.ref - 6" text-anchor="end">Média do período {{ brl.format(media.mp) }}</text></svg></div>
+</svg></div>
       </section>
     </template>`,
   setup() {
