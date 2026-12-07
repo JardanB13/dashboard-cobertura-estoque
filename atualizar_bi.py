@@ -135,7 +135,7 @@ def main(aplicados, retirados, cortes):
                     j = {"NOVO": 0, "REAP": 1, "RET": 2}[t]
                     a["nrt"[j]] += q; a["cat"].setdefault(ct, [0, 0, 0])[j] += q
         # mês sem retirados no SINAPSE (outubro): o Norte usa o RETIRADOS ANALÍTICO que já está no material.js
-        if meta.get("semRetirados"):
+        if meta.get("semRetirados") and not meta.get("retBI"):   # retBI: já somados numa rodada anterior
             for r in REGS:
                 if (r, "ret", m) in cobre: continue
                 mm = next((x for x in mat.get(r + "Ret", {}).get("meses", []) if x["k"] == m), None)
