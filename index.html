@@ -1172,14 +1172,21 @@ const KpiStrip = {
       const fo = semFiltro ? (store.f.reg ? (EQ.meta.foraReg || {})[store.f.reg] || {} : EQ.meta.fora || {}) : {}, geral = semFiltro;
       if (geral) { e.n += fo.n || 0; e.r += fo.r || 0; e.t += fo.t || 0; e.o = (e.o || 0) + (fo.o || 0); e.cid += fo.cid || 0; }
       const apl = e.n + e.r + (e.o || 0);   /* todos os aplicados: novos + reaproveitados + obsoletos */
-      const pn = apl ? e.n / apl : null, pr = apl ? e.r / apl : null, po = apl ? (e.o || 0) / apl : null;
+      /* obsoletos entram em Novos ou Reaproveitados pela condição (meta.obsCond, por região);
+         com filtro de almoxarifado/UF, na proporção da região de cada cidade */
+      const oc = EQ.meta.obsCond || {}, fracN = g => { const x = oc[g]; return x && x.n + x.r ? x.n / (x.n + x.r) : 0; };
+      let oN = 0;
+      if (geral) (store.f.reg ? [store.f.reg] : Object.keys(oc)).forEach(g => { oN += (oc[g] || {}).n || 0; });
+      else { const seen = new Set(); rows.forEach(x => { if (seen.has(x.key)) return; seen.add(x.key); const q = eqOf(x)?.o || 0; if (q) oN += q * fracN(REG(x.h)); }); }
+      oN = Math.min(e.o || 0, Math.round(oN));
+      const nT = e.n + oN, rT = e.r + (e.o || 0) - oN;
+      const pn = apl ? nT / apl : null, pr = apl ? rT / apl : null;
       return [
         {t: "Campo: aplicação e retirada", x: `Equipamentos com N° de série · ${EQ.meta.periodo}`, cls: "eq", items: [
-          {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados + obsoletos", c: "var(--navy)", i: KPI_ICO.total, w: "big",
-            sp: apl ? [{t: "Novos", q: e.n, c: "var(--c-novo)", p: pct.format(pn)}, {t: "Reaproveitados", q: e.r, c: "var(--c-reap)", p: pct.format(pr)},
-              ...(e.o ? [{t: "Obsoletos", q: e.o, c: "var(--c-obs)", p: pct.format(po)}] : [])] : null},
-          {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
-          {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
+          {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados (obsoletos pela condição)", c: "var(--navy)", i: KPI_ICO.total, w: "big",
+            sp: apl ? [{t: "Novos", q: nT, c: "var(--c-novo)", p: pct.format(pn)}, {t: "Reaproveitados", q: rT, c: "var(--c-reap)", p: pct.format(pr)}] : null},
+          {k: "novo", l: "Equipamentos novos", v: nf0.format(nT), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
+          {k: "reap", l: "Reaproveitados", v: nf0.format(rT), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
           EQ.meta.semRetirados && !(EQ.meta.retBI && semFiltro) ? (() => { const est = retEstimado(rows, semFiltro);
               /* mês sem retirados no relatório: valor estimado (média dos meses vizinhos), mesmo formato dos outros cartões */
               const pt = est && apl ? Math.min(1, est.v / apl) : null;
