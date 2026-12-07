@@ -29,7 +29,7 @@ try{var t=localStorage.getItem("cob.tema");document.documentElement.setAttribute
   --up:#57B58C; --down:#E07A84; --ok:#57B58C; --ok-bg:rgba(87,181,140,.14); --warn:#D2A05A; --warn-bg:rgba(210,160,90,.14);
   --crit:#E07A84; --crit-bg:rgba(224,122,132,.14); --sim:#9C86C9; --sim-bg:rgba(156,134,201,.14);
   /* séries (dessaturadas, iguais ao ZAAZ) */
-  --c-novo:#7C93F0; --c-reap:#5FA39A; --c-ret:#9AA0A8; --c-att:#C49A5A;
+  --c-novo:#7C93F0; --c-reap:#5FA39A; --c-obs:#C9A26B; --c-ret:#9AA0A8; --c-att:#C49A5A;
   --s-rm:#7C93F0; --s-dm:#5FA39A; --s-ap:#9C86C9;
   --b1:#57B58C; --b2:#C9A44E; --b3:#D98A5A; --b4:#E07A84;
   --navy:var(--accent); --surface:var(--panel); --surface-2:var(--panel-2);
@@ -44,7 +44,7 @@ try{var t=localStorage.getItem("cob.tema");document.documentElement.setAttribute
   --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05); --shadow-h:0 10px 24px rgba(16,24,40,.10); --pop:0 16px 40px -14px rgba(16,24,40,.28);
   --up:#1E8E5A; --down:#C2414B; --ok:#1E8E5A; --ok-bg:rgba(30,142,90,.10); --warn:#A8742F; --warn-bg:rgba(168,116,47,.10);
   --crit:#C2414B; --crit-bg:rgba(194,65,75,.10); --sim:#7A63B3; --sim-bg:rgba(122,99,179,.10);
-  --c-novo:#3D5AD6; --c-reap:#2F8077; --c-ret:#8A9099; --c-att:#A8742F;
+  --c-novo:#3D5AD6; --c-reap:#2F8077; --c-obs:#9A6B2F; --c-ret:#8A9099; --c-att:#A8742F;
   --s-rm:#3D5AD6; --s-dm:#2F8077; --s-ap:#7A63B3;
   --b1:#1E8E5A; --b2:#B08A2E; --b3:#C2672F; --b4:#C2414B;
   --scroll:#D5D8DD; color-scheme:light;
@@ -696,7 +696,7 @@ const eqSum = rows => { const s = {n: 0, r: 0, t: 0, os: 0, nat: {}, cid: 0}, se
     Object.entries(e.cat || {}).forEach(([k, v]) => { const a = (s.cat || (s.cat = {}))[k] || (s.cat[k] = [0, 0, 0]); v.forEach((q, j) => { a[j] += q; }); }); });
   return s; };
 const eqHtml = (s, full = false) => {
-  const ap = s.n + s.r, rp = ap ? pct.format(s.r / ap) : "–";
+  const ap = s.n + s.r + (s.o || 0), rp = ap ? pct.format(s.r / ap) : "–";
   const nat = Object.entries(s.nat).map(([k, v]) => ({k, n: v[0], r: v[1], t: v[2], tot: v[0] + v[1] + v[2]}))
     .filter(x => x.tot).sort((a, b) => b.tot - a.tot);
   const list = full ? nat : nat.slice(0, 6);
@@ -835,7 +835,7 @@ const CONV_DEF = {
 };
 /* Card selecionado: métrica que passa a guiar mapa, ranking e painéis */
 const METRICS = {
-  total: {t: "Aplicados em cliente", f: e => e.n + e.r}, novo: {t: "Equipamentos novos", f: e => e.n},
+  total: {t: "Aplicados em cliente", f: e => e.n + e.r + (e.o || 0)}, novo: {t: "Equipamentos novos", f: e => e.n},
   reap: {t: "Reaproveitados", f: e => e.r}, ret: {t: "Retirados de clientes", f: e => e.t},
 };
 const metricCity = r => { const m = store.metric; if (!m) return 1;
@@ -1132,7 +1132,7 @@ const MatApl = {
 /* Retirados de um mês (mesmo filtro do painel), lendo o bloco daquele mês */
 const retDoMes = (k, rows, semFiltro) => { const M = EQ_ALL.meses[k]; if (!M || M.meta.semRetirados) return null;
   const seen = new Set(); let t = 0, ap = 0;
-  rows.forEach(x => { if (seen.has(x.key)) return; seen.add(x.key); const e = M.c[`${fold(x.c).trim()}|${x.uf}`]; if (e) { t += e.t || 0; ap += e.n + e.r; } });
+  rows.forEach(x => { if (seen.has(x.key)) return; seen.add(x.key); const e = M.c[`${fold(x.c).trim()}|${x.uf}`]; if (e) { t += e.t || 0; ap += e.n + e.r + (e.o || 0); } });
   if (semFiltro) { const fo = store.f.reg ? (M.meta.foraReg || {})[store.f.reg] || {} : M.meta.fora || {}; t += fo.t || 0; ap += (fo.n || 0) + (fo.r || 0); }
   return {t, ap}; };
 /* Mês sem retirados no relatório: média do mês anterior e do seguinte que tenham retirados (só os que têm valor) */
@@ -1169,13 +1169,13 @@ const KpiStrip = {
       const semFiltro = !store.f.hub && !store.f.uf && store.f.band === "" && !store.f.q;
       const fo = semFiltro ? (store.f.reg ? (EQ.meta.foraReg || {})[store.f.reg] || {} : EQ.meta.fora || {}) : {}, geral = semFiltro;
       if (geral) { e.n += fo.n || 0; e.r += fo.r || 0; e.t += fo.t || 0; e.o = (e.o || 0) + (fo.o || 0); e.cid += fo.cid || 0; }
-      const apl = e.n + e.r;
-      const pn = apl ? e.n / apl : null, pr = apl ? e.r / apl : null;
+      const apl = e.n + e.r + (e.o || 0);   /* todos os aplicados: novos + reaproveitados + obsoletos */
+      const pn = apl ? e.n / apl : null, pr = apl ? e.r / apl : null, po = apl ? (e.o || 0) / apl : null;
       return [
         {t: "Campo: aplicação e retirada", x: `Equipamentos com N° de série · ${EQ.meta.periodo}`, cls: "eq", items: [
-          {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados", c: "var(--navy)", i: KPI_ICO.total, w: "big",
+          {k: "total", l: "Aplicados em cliente", v: nf0.format(apl), s: "novos + reaproveitados + obsoletos", c: "var(--navy)", i: KPI_ICO.total, w: "big",
             sp: apl ? [{t: "Novos", q: e.n, c: "var(--c-novo)", p: pct.format(pn)}, {t: "Reaproveitados", q: e.r, c: "var(--c-reap)", p: pct.format(pr)},
-] : null},
+              ...(e.o ? [{t: "Obsoletos", q: e.o, c: "var(--c-obs)", p: pct.format(po)}] : [])] : null},
           {k: "novo", l: "Equipamentos novos", v: nf0.format(e.n), p: pn, s: `${pn != null ? pct.format(pn) : "–"} do total aplicado`, c: "var(--c-novo)", i: KPI_ICO.novo},
           {k: "reap", l: "Reaproveitados", v: nf0.format(e.r), p: pr, s: `${pr != null ? pct.format(pr) : "–"} do total aplicado`, c: "var(--c-reap)", i: KPI_ICO.reap},
           EQ.meta.semRetirados && !(EQ.meta.retBI && semFiltro) ? (() => { const est = retEstimado(rows, semFiltro);
@@ -1867,7 +1867,7 @@ const CobStats = {
 const SECOES = [{id: "sec-cob", n: "01", t: "Cobertura por cidades"}, {id: "sec-eq", n: "02", t: "Equipamentos em campo"}, {id: "sec-mat", n: "03", t: "Material aplicado e retirado"}];
 const MES_TXT = "", ANO_TXT = "";   /* mês vem do filtro (mesTxt) */
 const aplReg = k => { const e = eqSum(BASE_ROWS.filter(r => !k || REG(r.h) === k)), fo = k ? (EQ.meta.foraReg || {})[k] || {} : EQ.meta.fora || {};
-  return e.n + e.r + (fo.n || 0) + (fo.r || 0); };
+  return e.n + e.r + (e.o || 0) + (fo.n || 0) + (fo.r || 0) + (fo.o || 0); };
 const REGIOES = [{k: "", t: "Visão geral", ic: "geral"}, {k: "no", t: "Norte", ic: "no"}, {k: "ne", t: "Nordeste", ic: "ne"},
   {k: "ss", t: "Sul/Sudeste", ic: "ss"}]
   .map(o => ({...o, n: aplReg(o.k), h: HUBS0.filter(h => !o.k || REG(h.id) === o.k).length}));
