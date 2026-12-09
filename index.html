@@ -615,6 +615,15 @@ button,select,input{font:inherit;color:inherit}
 .ivx-t tfoot td:first-child{padding-left:10px;border-radius:8px 0 0 8px}
 .ivx-t tfoot td:last-child{border-radius:0 8px 8px 0}
 .ivx-t .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.ivc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:260px;border-bottom:1px solid var(--line-2)}
+.ivc-c{display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid var(--grid)}
+.ivc-c:first-child{border-left:0}
+.ivc-a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;padding-top:6px;min-height:0}
+.ivc-a i{display:block;width:min(56%,72px);min-height:2px;border-radius:6px 6px 0 0;transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.7,.2,1) both;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 3px,transparent 3px 7px)!important}
+.ivc-a em{font:600 .78rem/1 var(--font);font-style:normal;color:#fff;padding:5px 8px;border-radius:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivc-c>span{padding:10px 0 0;text-align:center;font:650 .78rem var(--font);letter-spacing:.08em;color:var(--ink)}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .iv-nota{font-size:.72rem;color:var(--muted);padding:2px 2px 0}
 </style>
 </head>
@@ -2080,6 +2089,28 @@ const IvPage = {
           <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div>
           <div class="cobk-s">{{ c.s }}</div></article>
       </section>
+      <div class="iv-g2b">
+        <section class="card2" aria-label="Média por Estado dividida pelos colaboradores com pendência">
+        <header class="c2-h"><div class="c2-t"><b>Média por Estado ÷ {{ tot.p }} colaboradores com pendência</b>
+          <span class="c2-k">Perda financeira do Estado ÷ {{ tot.p }} · total {{ brl.format(tot.p ? tot.v / tot.p : 0) }} por colaborador com pendência</span></div></header>
+        <div class="iv-b iv-bars" role="img" :aria-label="porUf8.map(u => u.t + ': ' + brl.format(u.m8)).join('; ')">
+          <div v-for="u in porUf8" :key="u.k" class="iv-bar"><span>{{ u.t }}</span>
+            <div class="iv-tr"><i :class="{zero: !u.m8}" :style="{width: (u.m8 / maxM8) * 55 + '%'}"></i>
+              <b>{{ brl.format(u.m8) }} <em>· {{ brl.format(u.v) }} ÷ {{ tot.p }}</em></b></div></div>
+          <div class="iv-bar"><span><b style="color:var(--ink)">Total</b></span>
+            <div class="iv-tr"><i :style="{width: '55%', background: 'var(--accent-strong)'}"></i>
+              <b>{{ brl.format(tot.p ? tot.v / tot.p : 0) }} <em>· {{ brl.format(tot.v) }} ÷ {{ tot.p }}</em></b></div></div>
+        </div>
+      </section>
+        <section class="card2" aria-label="Valores pendentes por região">
+          <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Perda financeira por Estado</span></div></header>
+          <div class="iv-b"><div class="ivc" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
+            <div v-for="u in colUf" :key="u.k" class="ivc-c">
+              <div class="ivc-a"><em :style="{background: u.c}">{{ nf2.format(u.v) }}</em>
+                <i :style="{height: (u.v / maxUf) * 100 + '%', background: u.c}"></i></div>
+              <span>{{ u.k }}</span></div></div></div>
+        </section>
+      </div>
       <div class="iv-g2">
         <section class="card2" aria-label="Média de perda por colaborador com pendência">
           <header class="c2-h"><div class="c2-t"><b>Média de perda por colaborador com pendência</b><span class="c2-k">Valor pendente ÷ colaboradores com pendência · pela data de desligamento</span></div></header>
@@ -2109,29 +2140,6 @@ const IvPage = {
             <span>{{ pct.format(x.pv) }} do valor pendente</span><div class="bar"><i :style="{width: x.pv * 100 + '%', background: x.c}"></i></div></div>
           <div class="iv-nc"><small>Valor total das pendências</small><b>{{ brl.format(tot.v) }}</b>
             <span>{{ tot.p }} {{ tot.p === 1 ? "colaborador" : "colaboradores" }} com pendência</span></div>
-        </div>
-      </section>
-        <section class="card2" aria-label="Média por Estado">
-          <header class="c2-h"><div class="c2-t"><b>Média por Estado</b><span class="c2-k">Perda financeira ÷ desligamentos do Estado</span></div></header>
-          <div class="ivx-b">
-            <table class="ivx-t">
-              <thead><tr><th>Estado</th><th>Desligamentos</th><th>Perda financeira</th><th>Média por desligamento</th></tr></thead>
-              <tbody><tr v-for="u in porUf" :key="u.k"><td><b>{{ u.t }}</b><small>{{ u.k }}</small></td>
-                <td>{{ nf0.format(u.n) }}</td><td>{{ brl.format(u.v) }}</td><td>{{ brl.format(u.m) }}</td></tr></tbody>
-              <tfoot><tr><td>Total</td><td>{{ nf0.format(tot.n) }}</td><td>{{ brl.format(tot.v) }}</td><td>{{ brl.format(tot.n ? tot.v / tot.n : 0) }}</td></tr></tfoot>
-            </table>
-          </div>
-        </section>
-      <section class="card2" aria-label="Média por Estado dividida pelos colaboradores com pendência">
-        <header class="c2-h"><div class="c2-t"><b>Média por Estado ÷ {{ tot.p }} colaboradores com pendência</b>
-          <span class="c2-k">Perda financeira do Estado ÷ {{ tot.p }} · total {{ brl.format(tot.p ? tot.v / tot.p : 0) }} por colaborador com pendência</span></div></header>
-        <div class="iv-b iv-bars" role="img" :aria-label="porUf8.map(u => u.t + ': ' + brl.format(u.m8)).join('; ')">
-          <div v-for="u in porUf8" :key="u.k" class="iv-bar"><span>{{ u.t }}</span>
-            <div class="iv-tr"><i :class="{zero: !u.m8}" :style="{width: (u.m8 / maxM8) * 85 + '%'}"></i>
-              <b>{{ brl.format(u.m8) }} <em>· {{ brl.format(u.v) }} ÷ {{ tot.p }}</em></b></div></div>
-          <div class="iv-bar"><span><b style="color:var(--ink)">Total</b></span>
-            <div class="iv-tr"><i :style="{width: '85%', background: 'var(--accent-strong)'}"></i>
-              <b>{{ brl.format(tot.p ? tot.v / tot.p : 0) }} <em>· {{ brl.format(tot.v) }} ÷ {{ tot.p }}</em></b></div></div>
         </div>
       </section>
       <div class="ivx">
@@ -2187,7 +2195,12 @@ const IvPage = {
       .sort((a, b) => b.m - a.m || b.n - a.n));
     const porUf8 = computed(() => porUf.value.map(u => ({...u, m8: tot.value.p ? u.v / tot.value.p : 0})).sort((a, b) => b.m8 - a.m8 || b.n - a.n));
     const maxM8 = computed(() => Math.max(1e-9, tot.value.p ? tot.value.v / tot.value.p : 0));
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, porUf, porUf8, maxM8};
+    const UF_COR = {PB: "var(--accent)", RN: "var(--b1)", PE: "var(--b2)", BA: "var(--b4)"}, UF_ORD = ["PB", "RN", "PE", "BA"];
+    const colUf = computed(() => porUf.value.map(u => ({...u, c: UF_COR[u.k] || "var(--b3)"}))
+      .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)));
+    const maxUf = computed(() => Math.max(1e-9, ...porUf.value.map(u => u.v)) * 1.05);
+    const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
