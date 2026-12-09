@@ -2069,9 +2069,10 @@ const IvPage = {
   template: `<div v-if="!temDados" class="card2 ma-vazio" role="status"><b>{{ titulo }}</b>
       <span>Sem dados: gere o arquivo iv.js com <code>python atualizar_iv.py "Analise - IV colaborador.xlsx"</code> e suba no repositório.</span></div>
     <template v-else>
-      <div class="iv-mes" role="tablist" aria-label="Mês do desligamento"><span>Mês do desligamento</span>
-        <button type="button" role="tab" :class="{on: !sel}" :aria-selected="!sel" @click="sel = ''">{{ periodo }}</button>
-        <button v-for="m in meses" :key="m.k" type="button" role="tab" :class="{on: sel === m.k}" :aria-selected="sel === m.k" @click="sel = m.k">{{ m.t }}</button></div>
+      <div class="iv-mes"><span>Mês do desligamento</span>
+        <label class="tb-sel tb-sel-mes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <select v-model="sel" aria-label="Mês do desligamento"><option value="">{{ periodo }}</option>
+            <option v-for="m in meses" :key="m.k" :value="m.k">{{ m.t }}</option></select></label></div>
       <section class="cobk" aria-label="Resumo do IV Colaborador">
         <article v-for="c in cards" :key="c.k" class="cobk-c">
           <span class="cobk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="c.i"></svg></span>
