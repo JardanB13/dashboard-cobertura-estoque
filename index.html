@@ -583,6 +583,38 @@ button,select,input{font:inherit;color:inherit}
 .iv-tr b{font:600 .76rem/1 var(--font);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .iv-tr b em{font-style:normal;font-weight:500;color:var(--muted)}
 @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* cards de itens inventariados (técnico × estoque) */
+.ivx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+@media (max-width:1000px){.ivx{grid-template-columns:1fr}}
+.ivx .card2{display:flex;flex-direction:column}
+.ivx-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);font:600 .66rem/1 var(--font);letter-spacing:.02em;text-transform:uppercase}
+.ivx-b{display:grid;gap:16px;padding:18px 20px 20px;flex:1;align-content:start}
+.ivx-hero{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ivx-hero>div{display:grid;gap:3px;padding:14px 16px}
+.ivx-hero>div+div{border-left:1px solid var(--line)}
+.ivx-hero b{font:650 1.7rem/1.1 var(--font);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.ivx-hero span{font:500 .74rem/1.3 var(--font);color:var(--muted)}
+.ivx-st{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--panel-3);gap:2px}
+.ivx-st i{display:block;height:100%;transform-origin:left;animation:growx .6s cubic-bezier(.2,.7,.2,1) both}
+.ivx-leg{display:grid;gap:8px}
+.ivx-leg div{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink)}
+.ivx-leg i{width:9px;height:9px;border-radius:3px;flex:none}
+.ivx-leg span{flex:1}
+.ivx-leg b{font:600 .82rem var(--font);font-variant-numeric:tabular-nums}
+.ivx-leg em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.ivx-reg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ivx-reg small{font:500 .72rem var(--font);color:var(--muted);margin-right:2px}
+.ivx-reg span{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);font:500 .74rem var(--font);color:var(--ink-2)}
+.ivx-t{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+.ivx-t th{font:500 .7rem/1.2 var(--font);color:var(--muted);text-align:right;padding:0 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ivx-t th:first-child,.ivx-t td:first-child{text-align:left;padding-left:0}
+.ivx-t td{text-align:right;padding:10px;border-bottom:1px solid var(--line);color:var(--ink)}
+.ivx-t td:first-child b{display:block;font-weight:600}
+.ivx-t td:first-child small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px}
+.ivx-t tfoot td{border-bottom:0;font-weight:650;background:var(--accent-soft)}
+.ivx-t tfoot td:first-child{padding-left:10px;border-radius:8px 0 0 8px}
+.ivx-t tfoot td:last-child{border-radius:0 8px 8px 0}
+.ivx-t .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
 .iv-nota{font-size:.72rem;color:var(--muted);padding:2px 2px 0}
 </style>
 </head>
@@ -2033,6 +2065,14 @@ const IV_ICO = {
 const ivSoma = (lista, campo) => { const o = {};
   lista.forEach(m => Object.entries(m[campo] || {}).forEach(([k, [n, v]]) => { const x = o[k] || (o[k] = [0, 0]); x[0] += n; x[1] += v; }));
   return o; };
+/* itens inventariados: declarados com o técnico × inventário feito no estoque (valores informados pelo Caio) */
+const IV_DECL = {
+  tec: {inv: 310, ser: 3940, mis: 2321, reg: ["Norte", "Sul", "Sudeste"]},
+  est: [
+    {k: "ZAAZ SSN", d: "Sul e Sudeste", inv: 116, ser: 823, mis: 1490},
+    {k: "Proxxima", d: "Inventário no estoque", inv: 18, ser: 487, mis: 191},
+  ],
+};
 const IvPage = {
   template: `<div v-if="!temDados" class="card2 ma-vazio" role="status"><b>{{ titulo }}</b>
       <span>Sem dados: gere o arquivo iv.js com <code>python atualizar_iv.py "Analise - IV colaborador.xlsx"</code> e suba no repositório.</span></div>
@@ -2047,6 +2087,44 @@ const IvPage = {
           <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div>
           <div class="cobk-s">{{ c.s }}</div></article>
       </section>
+      <div class="ivx">
+        <section class="card2" aria-label="Inventário declarado por técnico">
+          <header class="c2-h"><div class="c2-t"><b>Inventário declarado por técnico <span class="ivx-tag">Técnico</span></b>
+            <span class="c2-k">Itens que ficaram declarados com o técnico após o inventário</span></div></header>
+          <div class="ivx-b">
+            <div class="ivx-hero">
+              <div><b>{{ nf0.format(decl.tec.inv) }}</b><span>Inventários declarados</span></div>
+              <div><b>{{ nf0.format(decl.tec.ser + decl.tec.mis) }}</b><span>Itens declarados com o técnico</span></div></div>
+            <div class="ivx-st" role="img" :aria-label="aria(decl.tec)">
+              <i :style="{width: fr(decl.tec).s * 100 + '%', background: 'var(--accent)'}"></i>
+              <i :style="{width: fr(decl.tec).m * 100 + '%', background: 'var(--b2)'}"></i></div>
+            <div class="ivx-leg">
+              <div><i style="background:var(--accent)"></i><span>Equipamentos serializados</span><b>{{ nf0.format(decl.tec.ser) }}</b><em>{{ pct1.format(fr(decl.tec).s) }}</em></div>
+              <div><i style="background:var(--b2)"></i><span>Miscelâneas</span><b>{{ nf0.format(decl.tec.mis) }}</b><em>{{ pct1.format(fr(decl.tec).m) }}</em></div></div>
+            <div class="ivx-reg"><small>Regiões</small><span v-for="r in decl.tec.reg" :key="r">{{ r }}</span></div>
+          </div>
+        </section>
+        <section class="card2" aria-label="Inventário feito no estoque">
+          <header class="c2-h"><div class="c2-t"><b>Inventário feito no estoque <span class="ivx-tag">ZAAZ SSN + Proxxima</span></b>
+            <span class="c2-k">Soma dos inventários da ZAAZ SSN (Sul e Sudeste) e da Proxxima (estoque)</span></div></header>
+          <div class="ivx-b">
+            <div class="ivx-hero">
+              <div><b>{{ nf0.format(est.inv) }}</b><span>Inventários no total</span></div>
+              <div><b>{{ nf0.format(est.ser + est.mis) }}</b><span>Itens inventariados no total</span></div></div>
+            <div class="ivx-st" role="img" :aria-label="aria(est)">
+              <i :style="{width: fr(est).s * 100 + '%', background: 'var(--accent)'}"></i>
+              <i :style="{width: fr(est).m * 100 + '%', background: 'var(--b2)'}"></i></div>
+            <table class="ivx-t">
+              <thead><tr><th>Origem</th><th>Inventários</th><th>Itens</th><th><i class="dot" style="background:var(--accent)"></i>Serializados</th><th><i class="dot" style="background:var(--b2)"></i>Miscelâneas</th></tr></thead>
+              <tbody><tr v-for="o in decl.est" :key="o.k"><td><b>{{ o.k }}</b><small>{{ o.d }}</small></td>
+                <td>{{ nf0.format(o.inv) }}</td><td>{{ nf0.format(o.ser + o.mis) }}</td><td>{{ nf0.format(o.ser) }}</td><td>{{ nf0.format(o.mis) }}</td></tr></tbody>
+              <tfoot><tr><td>Total</td><td>{{ nf0.format(est.inv) }}</td><td>{{ nf0.format(est.ser + est.mis) }}</td>
+                <td>{{ nf0.format(est.ser) }} <small style="color:var(--muted);font-weight:500">({{ pct1.format(fr(est).s) }})</small></td>
+                <td>{{ nf0.format(est.mis) }} <small style="color:var(--muted);font-weight:500">({{ pct1.format(fr(est).m) }})</small></td></tr></tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
       <div class="iv-g2">
         <section class="card2" aria-label="Média de perda por colaborador com pendência">
           <header class="c2-h"><div class="c2-t"><b>Média de perda por colaborador com pendência</b><span class="c2-k">Valor pendente ÷ colaboradores com pendência · pela data de desligamento</span></div></header>
@@ -2105,7 +2183,10 @@ const IvPage = {
       return (IV ? IV.meta.niveis : []).map(x => { const [n, val] = s[x.k] || [0, 0];
         return {k: x.k, t: x.t.startsWith("R$") ? x.t : x.t.charAt(0).toLowerCase() + x.t.slice(1), c: IV_NIV_COR[x.k], n, v: val, pn: p ? n / p : 0, pv: v ? val / v : 0}; }); });
     const periodo = meses.length ? `${meses[0].t.slice(0, 3)} a ${meses[meses.length - 1].t.slice(0, 3)}/${meses[meses.length - 1].a}` : "";
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct};
+    const decl = IV_DECL, est = decl.est.reduce((a, o) => ({inv: a.inv + o.inv, ser: a.ser + o.ser, mis: a.mis + o.mis}), {inv: 0, ser: 0, mis: 0});
+    const fr = o => { const t = o.ser + o.mis || 1; return {s: o.ser / t, m: o.mis / t}; };
+    const aria = o => `${nf0.format(o.ser)} serializados e ${nf0.format(o.mis)} miscelâneas`;
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, pct1, nf0, decl, est, fr, aria};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
