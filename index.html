@@ -2112,6 +2112,27 @@ const IvPage = {
         </div>
       </section>
       <div class="ivx">
+        <section class="card2" aria-label="Média por desligamento">
+          <header class="c2-h"><div class="c2-t"><b>Média por desligamento</b><span class="c2-k">Perda financeira ÷ desligamentos</span></div></header>
+          <div class="ivx-b">
+            <div class="ivx-hero">
+              <div><b>{{ brl.format(tot.n ? tot.v / tot.n : 0) }}</b><span>Média por desligamento</span></div>
+              <div><b>{{ nf0.format(tot.n) }}</b><span>Desligamentos · {{ brl.format(tot.v) }} de perda</span></div></div>
+          </div>
+        </section>
+        <section class="card2" aria-label="Média por Estado">
+          <header class="c2-h"><div class="c2-t"><b>Média por Estado</b><span class="c2-k">Perda financeira ÷ desligamentos do Estado</span></div></header>
+          <div class="ivx-b">
+            <table class="ivx-t">
+              <thead><tr><th>Estado</th><th>Desligamentos</th><th>Perda financeira</th><th>Média por desligamento</th></tr></thead>
+              <tbody><tr v-for="u in porUf" :key="u.k"><td><b>{{ u.t }}</b><small>{{ u.k }}</small></td>
+                <td>{{ nf0.format(u.n) }}</td><td>{{ brl.format(u.v) }}</td><td>{{ brl.format(u.m) }}</td></tr></tbody>
+              <tfoot><tr><td>Total</td><td>{{ nf0.format(tot.n) }}</td><td>{{ brl.format(tot.v) }}</td><td>{{ brl.format(tot.n ? tot.v / tot.n : 0) }}</td></tr></tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+      <div class="ivx">
         <section class="card2" aria-label="Inventários declarados por técnico">
           <header class="c2-h"><div class="c2-t"><b>Inventários declarados por técnico</b><span class="c2-k">Norte, Sul e Sudeste</span></div></header>
           <div class="ivx-b">
@@ -2160,7 +2181,9 @@ const IvPage = {
       return (IV ? IV.meta.niveis : []).map(x => { const [n, val] = s[x.k] || [0, 0];
         return {k: x.k, t: x.t.startsWith("R$") ? x.t : x.t.charAt(0).toLowerCase() + x.t.slice(1), c: IV_NIV_COR[x.k], n, v: val, pn: p ? n / p : 0, pv: v ? val / v : 0}; }); });
     const periodo = meses.length ? `${meses[0].t.slice(0, 3)} a ${meses[meses.length - 1].t.slice(0, 3)}/${meses[meses.length - 1].a}` : "";
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct};
+    const porUf = computed(() => Object.entries(ivSoma(lista.value, "uf")).map(([k, [n, v]]) => ({k, t: IV_UF[k] || k, n, v, m: n ? v / n : 0}))
+      .sort((a, b) => b.m - a.m || b.n - a.n));
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, porUf};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
