@@ -2111,15 +2111,6 @@ const IvPage = {
             <span>{{ tot.p }} {{ tot.p === 1 ? "colaborador" : "colaboradores" }} com pendência</span></div>
         </div>
       </section>
-      <div class="ivx">
-        <section class="card2" aria-label="Média por desligamento">
-          <header class="c2-h"><div class="c2-t"><b>Média por desligamento</b><span class="c2-k">Perda financeira ÷ desligamentos</span></div></header>
-          <div class="ivx-b">
-            <div class="ivx-hero">
-              <div><b>{{ brl.format(tot.n ? tot.v / tot.n : 0) }}</b><span>Média por desligamento</span></div>
-              <div><b>{{ nf0.format(tot.n) }}</b><span>Desligamentos · {{ brl.format(tot.v) }} de perda</span></div></div>
-          </div>
-        </section>
         <section class="card2" aria-label="Média por Estado">
           <header class="c2-h"><div class="c2-t"><b>Média por Estado</b><span class="c2-k">Perda financeira ÷ desligamentos do Estado</span></div></header>
           <div class="ivx-b">
@@ -2131,7 +2122,6 @@ const IvPage = {
             </table>
           </div>
         </section>
-      </div>
       <section class="card2" aria-label="Média por Estado dividida pelos colaboradores com pendência">
         <header class="c2-h"><div class="c2-t"><b>Média por Estado ÷ {{ tot.p }} colaboradores com pendência</b>
           <span class="c2-k">Perda financeira do Estado ÷ {{ tot.p }} · total {{ brl.format(tot.p ? tot.v / tot.p : 0) }} por colaborador com pendência</span></div></header>
