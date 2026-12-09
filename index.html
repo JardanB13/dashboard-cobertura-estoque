@@ -615,17 +615,17 @@ button,select,input{font:inherit;color:inherit}
 .ivx-t tfoot td:first-child{padding-left:10px;border-radius:8px 0 0 8px}
 .ivx-t tfoot td:last-child{border-radius:0 8px 8px 0}
 .ivx-t .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
-.ivp{background:#002060!important;border-color:#002060!important;padding:14px}
-.ivp-f{display:flex;flex-direction:column;height:100%;min-height:380px;border:1px solid rgba(255,255,255,.85);padding:16px 14px 10px}
-.ivp-f h3{margin:4px 0 18px;text-align:center;font:900 1.05rem/1.2 "Arial Black","Segoe UI Black",var(--font);letter-spacing:.08em;text-transform:uppercase;color:#fff}
-.ivp-g{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-bottom:1.5px solid #4FA3D9;min-height:260px}
-.ivp-c{display:grid;grid-template-rows:minmax(0,1fr) auto;border-left:1px solid #2E4D8A}
-.ivp-c:last-child{border-right:1px solid #2E4D8A}
-.ivp-a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-height:0}
-.ivp-a i{display:block;width:50%;min-height:0;transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.7,.2,1) both;
-  background:repeating-linear-gradient(135deg,var(--c) 0 2px,var(--c2) 2px 4px)}
-.ivp-a em{font:500 .8rem/1 Arial,var(--font);font-style:normal;padding:5px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ivp-c>span{grid-row:2;padding:10px 0 2px;text-align:center;font:800 .78rem Arial,var(--font);letter-spacing:.18em;color:#fff;border-top:0}
+.ivp-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;height:270px;border-bottom:1px solid var(--line-2);
+  background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 25%}
+.ivp-c{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.ivp-a{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-height:0;padding-top:4px}
+.ivp-a i{display:block;width:min(64%,84px);min-height:3px;border-radius:10px 10px 3px 3px;transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.7,.2,1) both;
+  background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 60%,transparent))}
+.ivp-a em{font:650 .8rem/1 var(--font);font-style:normal;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--c) 35%,transparent);padding:5px 8px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivp-c>span{display:grid;justify-items:center;gap:2px;padding:10px 0 0}
+.ivp-c>span b{font:650 .82rem var(--font);letter-spacing:.06em;color:var(--ink)}
+.ivp-c>span small{font:500 .7rem var(--font);color:var(--muted)}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .iv-nota{font-size:.72rem;color:var(--muted);padding:2px 2px 0}
 </style>
@@ -2105,15 +2105,12 @@ const IvPage = {
               <b>{{ brl.format(tot.p ? tot.v / tot.p : 0) }} <em>· {{ brl.format(tot.v) }} ÷ {{ tot.p }}</em></b></div></div>
         </div>
       </section>
-        <section class="card2 ivp" aria-label="Valores pendentes por região">
-          <div class="ivp-f">
-            <h3>Valores pendentes por região</h3>
-            <div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
-              <div v-for="u in colUf" :key="u.k" class="ivp-c">
-                <div class="ivp-a"><em :style="{background: u.lb, color: u.lt}">{{ nf2.format(u.v) }}</em>
-                  <i :style="{height: (u.v / maxUf) * 100 + '%', '--c': u.c, '--c2': u.c2}"></i></div>
-                <span>{{ u.k }}</span></div></div>
-          </div>
+        <section class="card2" aria-label="Valores pendentes por região">
+          <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Perda financeira por Estado · total {{ brl.format(tot.v) }}</span></div></header>
+          <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
+            <div v-for="u in colUf" :key="u.k" class="ivp-c" :style="{'--c': u.c}">
+              <div class="ivp-a"><em>{{ brl.format(u.v) }}</em><i :style="{height: (u.v / maxUf) * 100 + '%'}"></i></div>
+              <span><b>{{ u.k }}</b><small>{{ pct.format(tot.v ? u.v / tot.v : 0) }}</small></span></div></div></div>
         </section>
       </div>
       <div class="iv-g2">
@@ -2200,10 +2197,8 @@ const IvPage = {
       .sort((a, b) => b.m - a.m || b.n - a.n));
     const porUf8 = computed(() => porUf.value.map(u => ({...u, m8: tot.value.p ? u.v / tot.value.p : 0})).sort((a, b) => b.m8 - a.m8 || b.n - a.n));
     const maxM8 = computed(() => Math.max(1e-9, tot.value.p ? tot.value.v / tot.value.p : 0));
-    const UF_COR = {PB: ["#B2348F", "#5A1347", "#1A7CC1", "#fff"], RN: ["#B5DA55", "#6E9A2A", "#5C8F4E", "#fff"],
-      PE: ["#FFF200", "#B8A800", "#FFFF00", "#000"], BA: ["#E0102F", "#7A0013", "#B00020", "#fff"]}, UF_ORD = ["PB", "RN", "PE", "BA"];
-    const colUf = computed(() => porUf.value.map(u => { const [c, c2, lb, lt] = UF_COR[u.k] || ["#F28C28", "#8A4A0E", "#C06A12", "#fff"];
-        return {...u, c, c2, lb, lt}; })
+    const UF_COR = {PB: "#8B5CF6", RN: "#14B8A6", PE: "#F59E0B", BA: "#EC4899"}, UF_ORD = ["PB", "RN", "PE", "BA"];
+    const colUf = computed(() => porUf.value.map(u => ({...u, c: UF_COR[u.k] || "#64748B"}))
       .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)));
     const maxUf = computed(() => Math.max(1e-9, ...porUf.value.map(u => u.v)) * 1.05);
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
