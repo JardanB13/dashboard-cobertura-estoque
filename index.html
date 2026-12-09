@@ -2132,6 +2132,18 @@ const IvPage = {
           </div>
         </section>
       </div>
+      <section class="card2" aria-label="Média por Estado dividida pelos colaboradores com pendência">
+        <header class="c2-h"><div class="c2-t"><b>Média por Estado ÷ {{ tot.p }} colaboradores com pendência</b>
+          <span class="c2-k">Perda financeira do Estado ÷ {{ tot.p }} · total {{ brl.format(tot.p ? tot.v / tot.p : 0) }} por colaborador com pendência</span></div></header>
+        <div class="iv-b iv-bars" role="img" :aria-label="porUf8.map(u => u.t + ': ' + brl.format(u.m8)).join('; ')">
+          <div v-for="u in porUf8" :key="u.k" class="iv-bar"><span>{{ u.t }}</span>
+            <div class="iv-tr"><i :class="{zero: !u.m8}" :style="{width: (u.m8 / maxM8) * 85 + '%'}"></i>
+              <b>{{ brl.format(u.m8) }} <em>· {{ brl.format(u.v) }} ÷ {{ tot.p }}</em></b></div></div>
+          <div class="iv-bar"><span><b style="color:var(--ink)">Total</b></span>
+            <div class="iv-tr"><i :style="{width: '85%', background: 'var(--accent-strong)'}"></i>
+              <b>{{ brl.format(tot.p ? tot.v / tot.p : 0) }} <em>· {{ brl.format(tot.v) }} ÷ {{ tot.p }}</em></b></div></div>
+        </div>
+      </section>
       <div class="ivx">
         <section class="card2" aria-label="Inventários declarados por técnico">
           <header class="c2-h"><div class="c2-t"><b>Inventários declarados por técnico</b><span class="c2-k">Norte, Sul e Sudeste</span></div></header>
@@ -2183,7 +2195,9 @@ const IvPage = {
     const periodo = meses.length ? `${meses[0].t.slice(0, 3)} a ${meses[meses.length - 1].t.slice(0, 3)}/${meses[meses.length - 1].a}` : "";
     const porUf = computed(() => Object.entries(ivSoma(lista.value, "uf")).map(([k, [n, v]]) => ({k, t: IV_UF[k] || k, n, v, m: n ? v / n : 0}))
       .sort((a, b) => b.m - a.m || b.n - a.n));
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, porUf};
+    const porUf8 = computed(() => porUf.value.map(u => ({...u, m8: tot.value.p ? u.v / tot.value.p : 0})).sort((a, b) => b.m8 - a.m8 || b.n - a.n));
+    const maxM8 = computed(() => Math.max(1e-9, tot.value.p ? tot.value.v / tot.value.p : 0));
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, porUf, porUf8, maxM8};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
