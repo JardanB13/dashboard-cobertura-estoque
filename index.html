@@ -2178,7 +2178,7 @@ const IvPage = {
         {k: "p", l: "Com pendências", v: nf0.format(p), s: `${n - p} sem pendência`, i: IV_ICO.p},
         {k: "v", l: "Perda financeira", v: brl.format(v), s: p ? `≈ ${brl.format(v / p)} por colaborador com pendência` : "Sem pendências", i: IV_ICO.v},
         {k: "t", l: "Taxa de pendência", v: pct1.format(n ? p / n : 0), p: n ? p / n : 0, s: "Com pendências ÷ desligamentos", i: IV_ICO.t},
-        {k: "m8", l: `Média ÷ ${p} com pendência`, v: brl.format(p ? v / p : 0), s: `${brl.format(v)} ÷ ${p} colaboradores com pendência`, i: IV_ICO.m8},
+        {k: "m8", l: "Média por UF", v: brl.format(p ? v / p : 0), s: `${brl.format(v)} ÷ ${p} colaboradores com pendência`, i: IV_ICO.m8},
       ]; });
     /* linha: sempre os meses da aba (o mês escolhido fica destacado) */
     const linha = computed(() => {
