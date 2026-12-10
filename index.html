@@ -625,7 +625,7 @@ button,select,input{font:inherit;color:inherit}
   border:1px solid color-mix(in srgb,var(--c) 35%,transparent);padding:5px 8px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ivp-c>span{display:grid;justify-items:center;gap:2px;padding:10px 0 0}
 .ivp-c>span b{font:650 .82rem var(--font);letter-spacing:.06em;color:var(--ink)}
-.ivp-c>span small{font:500 .7rem var(--font);color:var(--muted)}
+.ivp-c>span small{font:500 .76rem var(--font);color:var(--ink-2);font-variant-numeric:tabular-nums}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .ivs{display:grid;gap:14px;margin-top:8px}
 .ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
@@ -2107,7 +2107,7 @@ const IvPage = {
           <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.m)).join('; ')">
             <div v-for="u in colUf" :key="u.k" class="ivp-c" :style="{'--c': u.c}">
               <div class="ivp-a"><em>{{ brl.format(u.m) }}</em><i :style="{height: (u.m / maxUf) * 100 + '%'}"></i></div>
-              <span><b>{{ u.k }}</b><small v-if="u.p">{{ brl.format(u.v) }} ÷ {{ u.p }} {{ u.p === 1 ? "pendente" : "pendentes" }}</small><small v-else>Sem pendência</small></span></div></div></div>
+              <span><b>{{ u.k }}</b><small>Total {{ brl.format(u.v) }}</small></span></div></div></div>
         </section>
       <div class="iv-g2">
         <section class="card2" aria-label="Média de perda por colaborador com pendência">
