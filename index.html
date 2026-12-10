@@ -626,6 +626,13 @@ button,select,input{font:inherit;color:inherit}
 .ivp-c>span{display:grid;justify-items:center;gap:2px;padding:10px 0 0}
 .ivp-c>span b{font:650 .82rem var(--font);letter-spacing:.06em;color:var(--ink)}
 .ivp-c>span small{font:500 .76rem var(--font);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ivp-a{cursor:default;outline:none}
+.ivp-lab{position:relative;display:inline-flex}
+.ivp-tip{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,4px);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;
+  background:var(--ink);color:var(--panel);font:500 .76rem/1 var(--font);padding:7px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:5}
+.ivp-tip b{font-weight:700}
+.ivp-c:hover .ivp-tip,.ivp-a:focus-visible .ivp-tip{opacity:1;transform:translate(-50%,0)}
+.ivp-c:hover .ivp-a i{filter:brightness(1.08)}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .ivs{display:grid;gap:14px;margin-top:8px}
 .ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
@@ -2105,7 +2112,8 @@ const IvPage = {
           <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Média por colaborador com pendência em cada Estado · valor pendente do Estado ÷ pendentes do Estado</span></div></header>
           <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.m)).join('; ')">
             <div v-for="u in colUf" :key="u.k" class="ivp-c" :style="{'--c': u.c}">
-              <div class="ivp-a"><em>{{ brl.format(u.m) }}</em><i :style="{height: (u.m / maxUf) * 100 + '%'}"></i></div>
+              <div class="ivp-a" tabindex="0" :aria-label="u.k + ': ' + u.p + (u.p === 1 ? ' pendente' : ' pendentes')"><span class="ivp-lab"><span class="ivp-tip" role="tooltip"><b>{{ u.p }}</b> {{ u.p === 1 ? "pendente" : "pendentes" }}</span>
+                <em>{{ brl.format(u.m) }}</em></span><i :style="{height: (u.m / maxUf) * 100 + '%'}"></i></div>
               <span><b>{{ u.k }}</b><small>Total {{ brl.format(u.v) }}</small></span></div></div></div>
         </section>
       <div class="iv-g2">
