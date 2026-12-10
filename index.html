@@ -584,7 +584,7 @@ button,select,input{font:inherit;color:inherit}
 .iv-tr b em{font-style:normal;font-weight:500;color:var(--muted)}
 @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* cards de itens inventariados (técnico × estoque) */
-.ivx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.ivx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:1000px){.ivx{grid-template-columns:1fr}}
 .ivx .card2{display:flex;flex-direction:column}
 .ivx-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);font:600 .66rem/1 var(--font);letter-spacing:.02em;text-transform:uppercase}
@@ -627,6 +627,15 @@ button,select,input{font:inherit;color:inherit}
 .ivp-c>span b{font:650 .82rem var(--font);letter-spacing:.06em;color:var(--ink)}
 .ivp-c>span small{font:500 .7rem var(--font);color:var(--muted)}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ivs{display:grid;gap:14px;margin-top:8px}
+.ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
+.ivs-h h2{margin:0;font:700 1.35rem/1.2 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.ivs-h span{font:500 .8rem var(--font);color:var(--muted)}
+.ivs-ch .c2-t b{font-size:1.08rem}
+.ivx .ivx-hero b{font-size:2rem}
+.ivx .ivx-leg div{padding:10px 0;border-top:1px solid var(--line)}
+.ivx .ivx-leg div:first-child{border-top:0}
+.ivx .ivx-leg b{font-size:.95rem}
 .iv-nota{font-size:.72rem;color:var(--muted);padding:2px 2px 0}
 </style>
 </head>
@@ -2093,19 +2102,6 @@ const IvPage = {
           <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div>
           <div class="cobk-s">{{ c.s }}</div></article>
       </section>
-      <div class="iv-g2b">
-        <section class="card2" aria-label="Média por Estado dividida pelos colaboradores com pendência">
-        <header class="c2-h"><div class="c2-t"><b>Média por Estado ÷ {{ tot.p }} colaboradores com pendência</b>
-          <span class="c2-k">Perda financeira do Estado ÷ {{ tot.p }} · total {{ brl.format(tot.p ? tot.v / tot.p : 0) }} por colaborador com pendência</span></div></header>
-        <div class="iv-b iv-bars" role="img" :aria-label="porUf8.map(u => u.t + ': ' + brl.format(u.m8)).join('; ')">
-          <div v-for="u in porUf8" :key="u.k" class="iv-bar"><span>{{ u.t }}</span>
-            <div class="iv-tr"><i :class="{zero: !u.m8}" :style="{width: (u.m8 / maxM8) * 55 + '%'}"></i>
-              <b>{{ brl.format(u.m8) }} <em>· {{ brl.format(u.v) }} ÷ {{ tot.p }}</em></b></div></div>
-          <div class="iv-bar"><span><b style="color:var(--ink)">Total</b></span>
-            <div class="iv-tr"><i :style="{width: '55%', background: 'var(--accent-strong)'}"></i>
-              <b>{{ brl.format(tot.p ? tot.v / tot.p : 0) }} <em>· {{ brl.format(tot.v) }} ÷ {{ tot.p }}</em></b></div></div>
-        </div>
-      </section>
         <section class="card2" aria-label="Valores pendentes por região">
           <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Perda financeira por Estado · total {{ brl.format(tot.v) }}</span></div></header>
           <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
@@ -2113,7 +2109,6 @@ const IvPage = {
               <div class="ivp-a"><em>{{ brl.format(u.v) }}</em><i :style="{height: (u.v / maxUf) * 100 + '%'}"></i></div>
               <span><b>{{ u.k }}</b><small>{{ pct.format(tot.v ? u.v / tot.v : 0) }}</small></span></div></div></div>
         </section>
-      </div>
       <div class="iv-g2">
         <section class="card2" aria-label="Média de perda por colaborador com pendência">
           <header class="c2-h"><div class="c2-t"><b>Média de perda por colaborador com pendência</b><span class="c2-k">Valor pendente ÷ colaboradores com pendência · pela data de desligamento</span></div></header>
@@ -2145,28 +2140,33 @@ const IvPage = {
             <span>{{ tot.p }} {{ tot.p === 1 ? "colaborador" : "colaboradores" }} com pendência</span></div>
         </div>
       </section>
-      <div class="ivx">
-        <section class="card2" aria-label="Inventários declarados por técnico">
-          <header class="c2-h"><div class="c2-t"><b>Inventários declarados por técnico</b><span class="c2-k">Norte, Sul e Sudeste</span></div></header>
-          <div class="ivx-b">
-            <div class="ivx-hero">
-              <div><b>310</b><span>Inventários declarados por técnico</span></div>
-              <div><b>6.261</b><span>Itens declarados com o técnico após inventário</span></div></div>
-            <div class="ivx-leg">
-              <div><i style="background:var(--accent)"></i><span>Equipamentos serializados</span><b>3.940</b></div>
-              <div><i style="background:var(--b2)"></i><span>Miscelâneas</span><b>2.321</b></div></div>
-          </div>
-        </section>
-        <section class="card2" aria-label="Inventário Zaaz">
-          <header class="c2-h"><div class="c2-t"><b>Inventário Zaaz</b></div></header>
-          <div class="ivx-b">
-            <table class="ivx-t">
-              <thead><tr><th></th><th>Inventários</th><th>Itens inventariados</th><th>Serializados</th><th>Miscelâneas</th></tr></thead>
-              <tfoot><tr><td>Total</td><td>134</td><td>2.991</td><td>1.310</td><td>1.681</td></tr></tfoot>
-            </table>
-          </div>
-        </section>
-      </div>
+      <section class="ivs" aria-label="Inventários">
+        <header class="ivs-h"><h2>Inventários</h2><span>Itens declarados com o técnico e inventários feitos na Zaaz</span></header>
+        <div class="ivx">
+          <article class="card2">
+            <header class="c2-h ivs-ch"><div class="c2-t"><b>Inventários declarados por técnico</b><span class="c2-k">Norte, Sul e Sudeste</span></div></header>
+            <div class="ivx-b">
+              <div class="ivx-hero">
+                <div><b>310</b><span>Inventários declarados por técnico</span></div>
+                <div><b>6.261</b><span>Itens declarados com o técnico após inventário</span></div></div>
+              <div class="ivx-leg">
+                <div><i style="background:var(--accent)"></i><span>Equipamentos serializados</span><b>3.940</b></div>
+                <div><i style="background:var(--b2)"></i><span>Miscelâneas</span><b>2.321</b></div></div>
+            </div>
+          </article>
+          <article class="card2">
+            <header class="c2-h ivs-ch"><div class="c2-t"><b>Inventário Zaaz</b><span class="c2-k">Total</span></div></header>
+            <div class="ivx-b">
+              <div class="ivx-hero">
+                <div><b>134</b><span>Inventários</span></div>
+                <div><b>2.991</b><span>Itens inventariados</span></div></div>
+              <div class="ivx-leg">
+                <div><i style="background:var(--accent)"></i><span>Serializados</span><b>1.310</b></div>
+                <div><i style="background:var(--b2)"></i><span>Miscelâneas</span><b>1.681</b></div></div>
+            </div>
+          </article>
+        </div>
+      </section>
     </template>`,
   setup() {
     const meses = IV ? IV.meses : [], sel = ref("");
