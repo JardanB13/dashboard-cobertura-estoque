@@ -1970,8 +1970,8 @@ const TopBar = {
       <div class="tb-l">
         <nav class="pg-tabs" role="tablist" aria-label="Páginas">
           <button v-for="x in pags" :key="x.k" type="button" role="tab" :class="{on: pag === x.k}" :aria-selected="pag === x.k" @click="setPag(x.k)">{{ x.t }}</button></nav>
-        <div class="tb-eyebrow"><i aria-hidden="true"></i>Supply · {{ pag === "iv" ? "Reunião de indicadores" : "Cobertura de estoque" }}</div>
-        <h1 v-if="pag === 'iv'">{{ ivTitulo }} <span class="tb-mes">{{ ivPeriodo }}</span></h1>
+        <div v-if="pag !== 'iv'" class="tb-eyebrow"><i aria-hidden="true"></i>Supply · Cobertura de estoque</div>
+        <h1 v-if="pag === 'iv'">{{ ivTitulo }}</h1>
         <h1 v-else>Reunião de indicadores <span class="tb-mes">{{ mes }}</span></h1>
       </div>
       <div class="tb-r">
