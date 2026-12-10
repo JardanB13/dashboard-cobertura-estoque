@@ -97,7 +97,7 @@ def main():
         saida.append({
             "k": str(m), "t": f"{MESES[m.month - 1]}", "a": m.year,
             "n": int(len(g)), "pend": int(len(p)), "valor": round(float(g["Valor"].sum()), 2),
-            "uf": por(g, "UF"), "funcao": por(g, "Função"), "cidade": por(g, "Cidade"),
+            "uf": por(g, "UF"), "ufp": por(p, "UF"), "funcao": por(g, "Função"), "cidade": por(g, "Cidade"),
             "niveis": {n: [int((p["Nível"] == n).sum()), round(float(p.loc[p["Nível"] == n, "Valor"].sum()), 2)]
                        for n, _, _ in NIVEIS},
         })

@@ -2103,11 +2103,11 @@ const IvPage = {
           <div class="cobk-s">{{ c.s }}</div></article>
       </section>
         <section class="card2" aria-label="Valores pendentes por região">
-          <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Perda financeira por Estado · total {{ brl.format(tot.v) }}</span></div></header>
-          <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
+          <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Média por colaborador com pendência em cada Estado · valor pendente do Estado ÷ pendentes do Estado</span></div></header>
+          <div class="iv-b"><div class="ivp-g" role="img" :aria-label="colUf.map(u => u.k + ': ' + brl.format(u.m)).join('; ')">
             <div v-for="u in colUf" :key="u.k" class="ivp-c" :style="{'--c': u.c}">
-              <div class="ivp-a"><em>{{ brl.format(u.v) }}</em><i :style="{height: (u.v / maxUf) * 100 + '%'}"></i></div>
-              <span><b>{{ u.k }}</b><small>{{ pct.format(tot.v ? u.v / tot.v : 0) }}</small></span></div></div></div>
+              <div class="ivp-a"><em>{{ brl.format(u.m) }}</em><i :style="{height: (u.m / maxUf) * 100 + '%'}"></i></div>
+              <span><b>{{ u.k }}</b><small v-if="u.p">{{ brl.format(u.v) }} ÷ {{ u.p }} {{ u.p === 1 ? "pendente" : "pendentes" }}</small><small v-else>Sem pendência</small></span></div></div></div>
         </section>
       <div class="iv-g2">
         <section class="card2" aria-label="Média de perda por colaborador com pendência">
@@ -2200,9 +2200,10 @@ const IvPage = {
     const porUf8 = computed(() => porUf.value.map(u => ({...u, m8: tot.value.p ? u.v / tot.value.p : 0})).sort((a, b) => b.m8 - a.m8 || b.n - a.n));
     const maxM8 = computed(() => Math.max(1e-9, tot.value.p ? tot.value.v / tot.value.p : 0));
     const UF_COR = {PB: "#8B5CF6", RN: "#14B8A6", PE: "#F59E0B", BA: "#EC4899"}, UF_ORD = ["PB", "RN", "PE", "BA"];
-    const colUf = computed(() => porUf.value.map(u => ({...u, c: UF_COR[u.k] || "#64748B"}))
-      .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)));
-    const maxUf = computed(() => Math.max(1e-9, ...porUf.value.map(u => u.v)) * 1.05);
+    const colUf = computed(() => { const pp = ivSoma(lista.value, "ufp");
+      return porUf.value.map(u => { const [p, v] = pp[u.k] || [0, 0]; return {...u, p, vp: v, m: p ? v / p : 0, c: UF_COR[u.k] || "#64748B"}; })
+        .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)); });
+    const maxUf = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.m)) * 1.05);
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
     return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf};
   },
