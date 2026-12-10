@@ -2099,8 +2099,7 @@ const IvPage = {
         <article v-for="c in cards" :key="c.k" class="cobk-c">
           <span class="cobk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="c.i"></svg></span>
           <div class="cobk-v" v-count="c.v"></div><div class="cobk-l">{{ c.l }}</div>
-          <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div>
-          <div class="cobk-s">{{ c.s }}</div></article>
+          <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div></article>
       </section>
         <section class="card2" aria-label="Valores pendentes por região">
           <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Média por colaborador com pendência em cada Estado · valor pendente do Estado ÷ pendentes do Estado</span></div></header>
