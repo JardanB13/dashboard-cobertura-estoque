@@ -637,21 +637,24 @@ button,select,input{font:inherit;color:inherit}
 .ivu-btn:hover{border-color:var(--accent-line);transform:translateY(-1px)}
 .ivu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ivu-on{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
-.ivu{animation:ivuIn .25s ease both}
+.cobk.ivu-up{position:relative;z-index:40}
+.cobk-c.ivu-btn{position:relative;overflow:visible}
+.ivu-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(360px,90vw);z-index:30;cursor:default;text-align:left;
+  background:var(--panel);border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.18);animation:ivuIn .18s ease both}
 @keyframes ivuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.ivu .c2-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.ivu-x{border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);width:28px;height:28px;border-radius:8px;font-size:1.1rem;line-height:1;cursor:pointer}
-.ivu-x:hover{color:var(--ink);border-color:var(--line-2)}
-.ivu-st{display:flex;height:38px;border-radius:10px;overflow:hidden;gap:3px;margin-bottom:16px}
-.ivu-st i{display:flex;align-items:center;justify-content:center;min-width:0;transform-origin:left;animation:growx .6s cubic-bezier(.2,.7,.2,1) both}
-.ivu-st span{font:650 .78rem var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
-.ivu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.ivu-t{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;border-top:3px solid var(--c)}
-.ivu-t span{display:flex;align-items:center;gap:7px;font:500 .8rem var(--font);color:var(--ink)}
-.ivu-t span i{width:9px;height:9px;border-radius:3px;background:var(--c)}
-.ivu-t small{color:var(--muted);font-size:.72rem}
-.ivu-t b{font:650 1.35rem/1.2 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
-.ivu-t em{font-style:normal;font-size:.74rem;color:var(--muted)}
+.ivu-pop-h{display:grid;gap:3px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.ivu-pop-h b{font:650 .9rem var(--font);color:var(--ink)}
+.ivu-pop-h span{font:500 .75rem var(--font);color:var(--muted)}
+.ivu-pop-h strong{color:var(--ink);font-weight:650}
+.ivu-pop-r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 0}
+.ivu-pop-r span{display:flex;align-items:center;gap:7px;font:500 .8rem var(--font);color:var(--ink)}
+.ivu-pop-r span i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.ivu-pop-r b{font:650 .85rem var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.ivu-pop-b{grid-column:1/-1;position:relative;height:6px;border-radius:99px;background:var(--panel-3)}
+.ivu-pop-b em{display:block;height:100%;border-radius:99px;background:var(--c)}
+.ivu-pop-b u,.ivu-pop-f u{position:absolute;top:-3px;width:2px;height:12px;background:var(--ink);border-radius:1px;transform:translateX(-1px)}
+.ivu-pop-f{position:relative;display:flex;align-items:center;gap:8px;padding-top:8px;font:500 .7rem var(--font);color:var(--muted)}
+.ivu-pop-f u{position:static;height:10px;transform:none}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .ivs{display:grid;gap:14px;margin-top:8px}
 .ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
@@ -2121,27 +2124,20 @@ const IvPage = {
         <label class="tb-sel tb-sel-mes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
           <select v-model="sel" aria-label="Mês do desligamento"><option value="">{{ periodo }}</option>
             <option v-for="m in meses" :key="m.k" :value="m.k">{{ m.t }}</option></select></label></div>
-      <section class="cobk" aria-label="Resumo do IV Colaborador">
+      <section class="cobk" :class="{'ivu-up': abreUf}" aria-label="Resumo do IV Colaborador">
         <article v-for="c in cards" :key="c.k" class="cobk-c" :class="{'ivu-on': c.k === 'm8' && abreUf, 'ivu-btn': c.k === 'm8'}"
           v-bind="c.k === 'm8' ? {role: 'button', tabindex: 0, 'aria-expanded': abreUf, title: 'Ver a média por UF'} : {}"
           @click="c.k === 'm8' && (abreUf = !abreUf)" @keydown.enter.space.prevent="c.k === 'm8' && (abreUf = !abreUf)">
           <span class="cobk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="c.i"></svg></span>
           <div class="cobk-v" v-count="c.v"></div><div class="cobk-l">{{ c.l }}</div>
-          <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div></article>
-      </section>
-      <section v-if="abreUf" class="card2 ivu" aria-label="Média por UF">
-        <header class="c2-h"><div class="c2-t"><b>Média por UF · {{ brl.format(nUf ? tot.v / nUf : 0) }}</b>
-          <span class="c2-k">{{ brl.format(tot.v) }} ÷ {{ nUf }} UFs · valor pendente em cada UF</span></div>
-          <button type="button" class="ivu-x" aria-label="Fechar" @click="abreUf = false">×</button></header>
-        <div class="iv-b">
-          <div class="ivu-st" role="img" :aria-label="ufMedia.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
-            <i v-for="u in ufMedia.filter(x => x.v > 0)" :key="u.k" :style="{flex: u.v, background: u.c}"><span>{{ u.k }} · {{ brl.format(u.v) }}</span></i></div>
-          <div class="ivu-g">
-            <div v-for="u in ufMedia" :key="u.k" class="ivu-t" :style="{'--c': u.c}">
-              <span><i></i>{{ u.t }} <small>{{ u.k }}</small></span>
-              <b>{{ brl.format(u.v) }}</b>
-              <em>{{ pct.format(u.share) }} do valor pendente</em></div></div>
-        </div>
+          <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div>
+          <div v-if="c.k === 'm8' && abreUf" class="ivu-pop" role="dialog" aria-label="Média por UF nos Estados" @click.stop>
+            <div class="ivu-pop-h"><b>Média por UF</b><span>{{ brl.format(tot.v) }} ÷ {{ nUf }} UFs = <strong>{{ brl.format(nUf ? tot.v / nUf : 0) }}</strong></span></div>
+            <div v-for="u in ufMedia" :key="u.k" class="ivu-pop-r" :style="{'--c': u.c}">
+              <span><i></i>{{ u.t }}</span><b>{{ brl.format(u.v) }}</b>
+              <div class="ivu-pop-b"><em :style="{width: (u.v / ufMax) * 100 + '%'}"></em><u :style="{left: (nUf ? tot.v / nUf / ufMax : 0) * 100 + '%'}" title="Média por UF"></u></div></div>
+            <div class="ivu-pop-f"><u></u> linha = média por UF</div>
+          </div></article>
       </section>
         <section class="card2" aria-label="Valores pendentes por região">
           <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Média por colaborador com pendência em cada Estado · valor pendente do Estado ÷ pendentes do Estado</span></div></header>
@@ -2249,8 +2245,13 @@ const IvPage = {
     const maxUf = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.m)) * 1.05);
     const abreUf = ref(false);
     const ufMedia = computed(() => colUf.value.map(u => ({...u, share: tot.value.v ? u.v / tot.value.v : 0})));
+    const ufMax = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.v), nUf.value ? tot.value.v / nUf.value : 0));
+    const fechaUf = e => { if (abreUf.value && !e.target.closest(".ivu-btn")) abreUf.value = false; };
+    const escUf = e => { if (e.key === "Escape") abreUf.value = false; };
+    onMounted(() => { document.addEventListener("click", fechaUf); document.addEventListener("keydown", escUf); });
+    onBeforeUnmount(() => { document.removeEventListener("click", fechaUf); document.removeEventListener("keydown", escUf); });
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia, nUf};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia, nUf, ufMax};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
