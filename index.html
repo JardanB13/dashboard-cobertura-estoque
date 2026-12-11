@@ -2130,17 +2130,17 @@ const IvPage = {
           <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div></article>
       </section>
       <section v-if="abreUf" class="card2 ivu" aria-label="Média por UF">
-        <header class="c2-h"><div class="c2-t"><b>Média por UF · {{ brl.format(tot.p ? tot.v / tot.p : 0) }}</b>
-          <span class="c2-k">Valor pendente do Estado ÷ {{ tot.p }} colaboradores com pendência</span></div>
+        <header class="c2-h"><div class="c2-t"><b>Média por UF · {{ brl.format(nUf ? tot.v / nUf : 0) }}</b>
+          <span class="c2-k">{{ brl.format(tot.v) }} ÷ {{ nUf }} UFs · valor pendente em cada UF</span></div>
           <button type="button" class="ivu-x" aria-label="Fechar" @click="abreUf = false">×</button></header>
         <div class="iv-b">
-          <div class="ivu-st" role="img" :aria-label="ufMedia.map(u => u.k + ': ' + brl.format(u.m8)).join('; ')">
-            <i v-for="u in ufMedia.filter(x => x.m8 > 0)" :key="u.k" :style="{flex: u.m8, background: u.c}"><span>{{ u.k }} · {{ brl.format(u.m8) }}</span></i></div>
+          <div class="ivu-st" role="img" :aria-label="ufMedia.map(u => u.k + ': ' + brl.format(u.v)).join('; ')">
+            <i v-for="u in ufMedia.filter(x => x.v > 0)" :key="u.k" :style="{flex: u.v, background: u.c}"><span>{{ u.k }} · {{ brl.format(u.v) }}</span></i></div>
           <div class="ivu-g">
             <div v-for="u in ufMedia" :key="u.k" class="ivu-t" :style="{'--c': u.c}">
               <span><i></i>{{ u.t }} <small>{{ u.k }}</small></span>
-              <b>{{ brl.format(u.m8) }}</b>
-              <em>{{ pct.format(u.share) }} da média</em></div></div>
+              <b>{{ brl.format(u.v) }}</b>
+              <em>{{ pct.format(u.share) }} do valor pendente</em></div></div>
         </div>
       </section>
         <section class="card2" aria-label="Valores pendentes por região">
@@ -2214,13 +2214,14 @@ const IvPage = {
     const meses = IV ? IV.meses : [], sel = ref("");
     const lista = computed(() => meses.filter(m => !sel.value || m.k === sel.value));
     const tot = computed(() => ({n: sum(lista.value.map(m => m.n)), p: sum(lista.value.map(m => m.pend)), v: sum(lista.value.map(m => m.valor))}));
+    const nUf = computed(() => Object.keys(ivSoma(lista.value, "uf")).length);
     const cards = computed(() => { const {n, p, v} = tot.value, k = lista.value.length || 1;
       return [
         {k: "n", l: "Desligamentos", v: nf0.format(n), s: k > 1 ? `≈ ${nf1.format(n / k)} por mês` : "no mês", i: IV_ICO.n},
         {k: "p", l: "Com pendências", v: nf0.format(p), s: `${n - p} sem pendência`, i: IV_ICO.p},
         {k: "v", l: "Perda financeira", v: brl.format(v), s: p ? `≈ ${brl.format(v / p)} por colaborador com pendência` : "Sem pendências", i: IV_ICO.v},
         {k: "t", l: "Taxa de pendência", v: pct1.format(n ? p / n : 0), p: n ? p / n : 0, s: "Com pendências ÷ desligamentos", i: IV_ICO.t},
-        {k: "m8", l: "Média por UF", v: brl.format(p ? v / p : 0), s: `${brl.format(v)} ÷ ${p} colaboradores com pendência`, i: IV_ICO.m8},
+        {k: "m8", l: "Média por UF", v: brl.format(nUf.value ? v / nUf.value : 0), s: `${brl.format(v)} ÷ ${nUf.value} UFs`, i: IV_ICO.m8},
       ]; });
     /* linha: sempre os meses da aba (o mês escolhido fica destacado) */
     const linha = computed(() => {
@@ -2247,10 +2248,9 @@ const IvPage = {
         .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)); });
     const maxUf = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.m)) * 1.05);
     const abreUf = ref(false);
-    const ufMedia = computed(() => { const m = tot.value.p ? tot.value.v / tot.value.p : 0;
-      return colUf.value.map(u => { const m8 = tot.value.p ? u.v / tot.value.p : 0; return {...u, m8, share: m ? m8 / m : 0}; }); });
+    const ufMedia = computed(() => colUf.value.map(u => ({...u, share: tot.value.v ? u.v / tot.value.v : 0})));
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia, nUf};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
