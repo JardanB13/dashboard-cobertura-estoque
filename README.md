@@ -12,6 +12,7 @@ cobertura.js                # almoxarifados, cidades e distâncias
 equipamentos.js             # novos x reaproveitados x retirados por cidade   ← atualizar_equipamentos.py
 conversao.js                # destino dos retirados + status dos REAP         ← atualizar_conversao.py
 ufs.js                      # limites estaduais (IBGE)
+cronograma.js               # aba Cronograma (contagem de estoque)          ← atualizar_cronograma.py
 atualizar_equipamentos.py
 atualizar_conversao.py
 ```
@@ -93,3 +94,11 @@ Depois suba `equipamentos.js`, `material.js` `conversao.js` e `iv.js` (Add file 
 - Status de cada RET convertido em REAP no fim do período: **instalado** (aplicado no cliente depois da conversão),
   **com o técnico** (entregue por RM e não instalado nem devolvido) ou **no almoxarifado**.
 - Regiões: **Norte** (Castanhal-PA e Varjota-CE; cidades em AC, AM, AP, PA, RO, RR, TO, CE, PI, MA), **Nordeste** e **Sul/Sudeste** (SP, PR, MG).
+
+## Cronograma da contagem de estoque
+
+```bash
+python atualizar_cronograma.py "C:\caminho\Cronograma_contagem_de_estoque.xlsx"
+```
+
+A planilha precisa das colunas Regional, Estoque, Data de início e Data de fim.

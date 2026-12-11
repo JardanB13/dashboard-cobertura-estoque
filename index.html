@@ -658,6 +658,41 @@ button,select,input{font:inherit;color:inherit}
 .ivx .ivx-leg div{padding:10px 0;border-top:1px solid var(--line)}
 .ivx .ivx-leg div:first-child{border-top:0}
 .ivx .ivx-leg b{font-size:.95rem}
+/* ---- Cronograma ---- */
+.cro .cobk{margin-bottom:16px}
+.cro .c2-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.cro-leg{display:flex;flex-wrap:wrap;gap:14px;font:500 .74rem var(--font);color:var(--ink-2)}
+.cro-leg span{display:inline-flex;align-items:center;gap:6px}
+.cro-leg i{width:10px;height:10px;border-radius:3px}
+.cro-sc{overflow-x:auto;padding:4px 20px 8px}
+.cro-g{display:grid;min-width:calc(230px + var(--n) * 52px)}
+.cro-hd,.cro-r{display:grid;grid-template-columns:230px repeat(var(--n),minmax(52px,1fr));align-items:stretch}
+.cro-hd{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line-2)}
+.cro-hd .cro-lb{font:600 .72rem var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;align-self:end;padding-bottom:10px}
+.cro-d{display:grid;justify-items:center;gap:2px;padding:10px 0;border-left:1px solid var(--line)}
+.cro-d small{font:500 .66rem var(--font);color:var(--muted);text-transform:uppercase}
+.cro-d b{font:650 .9rem var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.cro-d.hoje b{color:#fff;background:var(--accent);border-radius:99px;min-width:26px;text-align:center;padding:2px 0}
+.cro-gh{display:flex;align-items:baseline;gap:10px;padding:16px 0 8px;border-bottom:1px solid var(--line)}
+.cro-gh b{font:700 .92rem var(--font);color:var(--ink);padding-left:10px;border-left:4px solid var(--c)}
+.cro-gh span{font:500 .74rem var(--font);color:var(--muted)}
+.cro-r{border-bottom:1px solid var(--line);min-height:48px}
+.cro-r:hover{background:var(--panel-2)}
+.cro-lb{grid-column:1;grid-row:1;display:grid;align-content:center;gap:2px;padding:6px 12px 6px 0}
+.cro-r .cro-lb b{font:600 .84rem var(--font);color:var(--ink)}
+.cro-r .cro-lb small{font:500 .72rem var(--font);color:var(--muted);font-variant-numeric:tabular-nums}
+.cro-c{grid-row:1;border-left:1px solid var(--line)}
+.cro-c.fds,.cro-d.fds{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cro-c.hoje{background:var(--accent-soft)}
+.cro-bar{grid-row:1;align-self:center;margin:0 4px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;min-width:0;
+  background:var(--c);color:#fff;font:600 .72rem var(--font);box-shadow:0 2px 6px color-mix(in srgb,var(--c) 35%,transparent);
+  transform-origin:left;animation:growx .5s cubic-bezier(.2,.7,.2,1) both;z-index:1}
+.cro-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;font-variant-numeric:tabular-nums}
+.cro-bar.st-ok{opacity:.45}
+.cro-ft{display:flex;gap:18px;padding:10px 20px 16px;font:500 .72rem var(--font);color:var(--muted)}
+.cro-ft span{display:inline-flex;align-items:center;gap:6px}
+.cro-fd,.cro-hj{width:14px;height:10px;border-radius:2px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cro-hj{background:var(--accent-soft);border-color:var(--accent-line)}
 .iv-nota{font-size:.72rem;color:var(--muted);padding:2px 2px 0}
 </style>
 </head>
@@ -671,7 +706,8 @@ button,select,input{font:inherit;color:inherit}
 <script>(function () { var v = Date.now();
   ["cobertura.js", "equipamentos.js", "conversao.js", "material.js", "ufs.js"].forEach(function (f) {
     document.write('<script src="' + f + '?v=' + v + '"><\/script>'); });
-  document.write('<script src="iv.js?v=' + v + '" onerror="window.DADOS_IV=null"><\/script>'); })();</script>
+  document.write('<script src="iv.js?v=' + v + '" onerror="window.DADOS_IV=null"><\/script>');
+  document.write('<script src="cronograma.js?v=' + v + '" onerror="window.DADOS_CRONO=null"><\/script>'); })();</script>
 <script>
 "use strict";
 /* ==========================================================================
@@ -799,7 +835,7 @@ const store = reactive({
   weight: "cidades", base: TEMA0 === "light" ? "claro" : "escuro", radiusKm: 30, metric: "", tema: TEMA0,
   tab: TABS.includes(safeLS.get("cob.tab")) ? safeLS.get("cob.tab") : "cob",
   sort: {}, focus: null, toast: "",
-  pag: safeLS.get("cob.pag") === "iv" ? "iv" : "cob",
+  pag: ["iv", "cro"].includes(safeLS.get("cob.pag")) ? safeLS.get("cob.pag") : "cob",
   sim: {on: false, pos: {}},
 });
 let toastT;
@@ -823,7 +859,7 @@ const actions = {
 const readHash = () => { try {
   const p = new URLSearchParams(location.hash.slice(1));
   ["hub", "uf", "band", "q", "reg", "mes"].forEach(k => { if (p.get(k)) store.f[k] = p.get(k); });
-  if (p.get("pag")) store.pag = p.get("pag") === "iv" ? "iv" : "cob";
+  if (p.get("pag")) store.pag = ["iv", "cro"].includes(p.get("pag")) ? p.get("pag") : "cob";
   if (!MESES_DISP.includes(store.f.mes)) store.f.mes = MESES_DISP[MESES_DISP.length - 1];
   if (store.f.hub && !HUB0.has(store.f.hub)) store.f.hub = "";
 } catch { /* hash indisponível */ } };
@@ -832,10 +868,75 @@ usarMes(store.f.mes);
 watch(() => store.f.mes, usarMes);
 /* RM/DM do mês escolhido: {docs: {reg: {RM, DM}}, meta: {unidade: "documentos" | "equipamentos", ...}} */
 const docsDoMes = () => ((CONV && CONV.docsMes) || {})[store.f.mes] || {docs: {}, meta: {}};
-watch(() => ({...store.f, pag: store.pag === "iv" ? "iv" : ""}), f => { try {
+watch(() => ({...store.f, pag: store.pag !== "cob" ? store.pag : ""}), f => { try {
   const p = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
   history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname + location.search);
 } catch { /* ambiente sem history */ } });
+
+/* ===== Página: Cronograma da contagem de estoque (cronograma.js) ===== */
+const CRO = window.DADOS_CRONO || null;
+const CRO_REG = {"ZAAZ PRXX": {t: "Proxxima · Nordeste", c: "#8B5CF6"}, "ZAAZ SSE": {t: "Sul e Sudeste", c: "#14B8A6"}, "ZAAZ NONE": {t: "Norte", c: "#F59E0B"}};
+const CRO_ORD = ["ZAAZ PRXX", "ZAAZ SSE", "ZAAZ NONE"];
+const croDia = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const croKey = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const croBr = k => k.slice(8, 10) + "/" + k.slice(5, 7);
+const CRO_SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const CroPage = {
+  template: `<div class="iv cro">
+    <div v-if="!itens.length" class="iv-nota">Cronograma ainda não carregado. Rode <code>python atualizar_cronograma.py planilha.xlsx</code>.</div>
+    <template v-else>
+      <div class="iv-mes"><span>Regional</span>
+        <label class="tb-sel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <select v-model="reg" aria-label="Regional"><option value="">Todas as regionais</option>
+            <option v-for="r in regs" :key="r" :value="r">{{ r }}</option></select></label></div>
+      <section class="cobk" aria-label="Resumo do cronograma">
+        <article v-for="c in cards" :key="c.k" class="cobk-c">
+          <span class="cobk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="c.i"></svg></span>
+          <div class="cobk-v">{{ c.v }}</div><div class="cobk-l">{{ c.l }}</div></article>
+      </section>
+      <section class="card2" aria-label="Cronograma da contagem de estoque">
+        <header class="c2-h"><div class="c2-t"><b>Contagem de estoque</b><span class="c2-k">{{ croBr(ini) }} a {{ croBr(fim) }} · {{ lista.length }} estoques</span></div>
+          <div class="cro-leg"><span v-for="r in grupos" :key="r.k"><i :style="{background: r.c}"></i>{{ r.k }}</span></div></header>
+        <div class="cro-sc"><div class="cro-g" :style="{'--n': dias.length}">
+          <div class="cro-hd"><div class="cro-lb">Estoque</div>
+            <div v-for="d in dias" :key="d.k" class="cro-d" :class="{fds: d.fds, hoje: d.k === hoje}"><small>{{ d.s }}</small><b>{{ d.n }}</b></div></div>
+          <template v-for="g in grupos" :key="g.k">
+            <div class="cro-gh" :style="{'--c': g.c}"><b>{{ g.k }}</b><span>{{ g.t }} · {{ g.itens.length }} estoques</span></div>
+            <div v-for="x in g.itens" :key="g.k + x.e" class="cro-r">
+              <div class="cro-lb"><b>{{ x.e }}</b><small>{{ croBr(x.i) }}{{ x.i !== x.f ? ' a ' + croBr(x.f) : '' }} · {{ x.n }} {{ x.n === 1 ? 'dia' : 'dias' }}</small></div>
+              <div v-for="(d, j) in dias" :key="d.k" class="cro-c" :class="{fds: d.fds, hoje: d.k === hoje}" :style="{gridColumn: j + 2}"></div>
+              <div class="cro-bar" :class="'st-' + x.st" :style="{gridColumn: (x.a + 2) + ' / ' + (x.b + 3), '--c': g.c}" :title="x.e + ': ' + croBr(x.i) + ' a ' + croBr(x.f)">
+                <span>{{ croBr(x.i) }}{{ x.i !== x.f ? ' – ' + croBr(x.f) : '' }}</span></div>
+            </div>
+          </template>
+        </div></div>
+        <footer class="cro-ft"><span><i class="cro-fd"></i>Fim de semana</span><span v-if="hojeNo"><i class="cro-hj"></i>Hoje</span></footer>
+      </section>
+    </template></div>`,
+  setup() {
+    const itens = CRO && Array.isArray(CRO.itens) ? CRO.itens : [];
+    const reg = ref("");
+    const regs = [...new Set(itens.map(x => x.r))].sort((a, b) => (CRO_ORD.indexOf(a) + 1 || 99) - (CRO_ORD.indexOf(b) + 1 || 99));
+    const ini = itens.length ? itens.map(x => x.i).sort()[0] : "", fim = itens.length ? itens.map(x => x.f).sort().slice(-1)[0] : "";
+    const dias = [];
+    if (ini) for (let d = croDia(ini); croKey(d) <= fim; d.setDate(d.getDate() + 1))
+      dias.push({k: croKey(d), n: d.getDate(), s: CRO_SEM[d.getDay()], fds: d.getDay() === 0 || d.getDay() === 6});
+    const idx = Object.fromEntries(dias.map((d, i) => [d.k, i]));
+    const hoje = croKey(new Date());
+    const lista = computed(() => itens.filter(x => !reg.value || x.r === reg.value).map(x => ({...x, a: idx[x.i], b: idx[x.f],
+      n: Math.round((croDia(x.f) - croDia(x.i)) / 864e5) + 1, st: hoje > x.f ? "ok" : hoje >= x.i ? "and" : "ag"})));
+    const grupos = computed(() => regs.filter(r => !reg.value || r === reg.value).map(r => ({k: r, t: (CRO_REG[r] || {}).t || r, c: (CRO_REG[r] || {}).c || "#64748B",
+      itens: lista.value.filter(x => x.r === r).sort((a, b) => a.i.localeCompare(b.i) || a.f.localeCompare(b.f) || a.e.localeCompare(b.e, "pt-BR"))})).filter(g => g.itens.length));
+    const cards = computed(() => { const l = lista.value, i0 = l.map(x => x.i).sort()[0] || ini, f0 = l.map(x => x.f).sort().slice(-1)[0] || fim;
+      return [
+        {k: "e", l: "Estoques", v: nf0.format(l.length), i: '<path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/>'},
+        {k: "r", l: "Regionais", v: nf0.format(new Set(l.map(x => x.r)).size), i: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'},
+        {k: "i", l: "Início", v: croBr(i0), i: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+        {k: "f", l: "Término", v: croBr(f0), i: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'},
+      ]; });
+    return {itens, reg, regs, ini, fim, dias, hoje, hojeNo: !!idx.hasOwnProperty(hoje), lista, grupos, cards, croBr};
+  },
+};
 
 /* ---------------------------- selectors ------------------------------ */
 // Sedes efetivas (posição simulada quando movida) e linhas recalculadas para sedes movidas
@@ -1992,12 +2093,13 @@ const TopBar = {
       <div class="tb-l">
         <nav class="pg-tabs" role="tablist" aria-label="Páginas">
           <button v-for="x in pags" :key="x.k" type="button" role="tab" :class="{on: pag === x.k}" :aria-selected="pag === x.k" @click="setPag(x.k)">{{ x.t }}</button></nav>
-        <div v-if="pag !== 'iv'" class="tb-eyebrow"><i aria-hidden="true"></i>Supply · Cobertura de estoque</div>
+        <div v-if="pag === 'cob'" class="tb-eyebrow"><i aria-hidden="true"></i>Supply · Cobertura de estoque</div>
         <h1 v-if="pag === 'iv'">{{ ivTitulo }}</h1>
+        <h1 v-else-if="pag === 'cro'">Cronograma</h1>
         <h1 v-else>Reunião de indicadores <span class="tb-mes">{{ mes }}</span></h1>
       </div>
       <div class="tb-r">
-        <template v-if="pag !== 'iv'">
+        <template v-if="pag === 'cob'">
         <label class="tb-sel tb-sel-mes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
           <select :value="f.mes" @change="setMes($event.target.value)" aria-label="Mês"><option v-for="m in meses" :key="m.k" :value="m.k">{{ m.t }}</option></select></label>
         <label class="tb-sel tb-sel-reg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -2022,7 +2124,7 @@ const TopBar = {
       mes: computed(() => mesTxt(store.f.mes)), meses: MESES_DISP.map(k => ({k, t: mesTxt(k)})), setMes: actions.setMes, escuro: computed(() => store.tema !== "light"), toggleTema: actions.toggleTema,
       regiao: computed(() => REG_T[store.f.reg] || "Visão geral"),
       hubNome: computed(() => (store.f.hub ? HUB0.get(store.f.hub)?.nome : "Todos os almoxarifados")),
-      pag: computed(() => store.pag), setPag: actions.setPag, pags: [{k: "cob", t: "Cobertura de estoque"}, {k: "iv", t: IV_TITULO}],
+      pag: computed(() => store.pag), setPag: actions.setPag, pags: [{k: "cob", t: "Cobertura de estoque"}, {k: "iv", t: IV_TITULO}, {k: "cro", t: "Cronograma"}],
       ivTitulo: IV_TITULO, ivPeriodo: IV_PERIODO};
   },
 };
@@ -2250,12 +2352,13 @@ const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 
 
 /* --------------------------------- app -------------------------------- */
 createApp({
-  components: {SideNav, TopBar, CobStats, IvPage, KpiStrip, TriPanel, MatApl, MatSec, MovChart, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
+  components: {SideNav, TopBar, CobStats, IvPage, CroPage, KpiStrip, TriPanel, MatApl, MatSec, MovChart, AplCat, SimBar, MapPanel, SidePanel, Intel, SafeBlock},
   template: `<div class="shell" :class="{mini}">
       <div class="main-col">
         <top-bar></top-bar>
         <main v-if="pag === 'iv'" class="wrap"><safe-block nome="a análise do IV Colaborador"><iv-page></iv-page></safe-block></main>
-        <main v-show="pag !== 'iv'" class="wrap">
+        <main v-if="pag === 'cro'" class="wrap"><safe-block nome="o cronograma"><cro-page></cro-page></safe-block></main>
+        <main v-show="pag === 'cob'" class="wrap">
           <safe-block nome="os indicadores do topo"><cob-stats id="sec-cob"></cob-stats></safe-block>
           <sim-bar></sim-bar>
           <h2 class="sec-h"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>Cobertura por cidades</h2>
