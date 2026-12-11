@@ -633,6 +633,25 @@ button,select,input{font:inherit;color:inherit}
 .ivp-tip b{font-weight:700}
 .ivp-c:hover .ivp-tip,.ivp-a:focus-visible .ivp-tip{opacity:1;transform:translate(-50%,0)}
 .ivp-c:hover .ivp-a i{filter:brightness(1.08)}
+.ivu-btn{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.ivu-btn:hover{border-color:var(--accent-line);transform:translateY(-1px)}
+.ivu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ivu-on{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+.ivu{animation:ivuIn .25s ease both}
+@keyframes ivuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ivu .c2-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ivu-x{border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);width:28px;height:28px;border-radius:8px;font-size:1.1rem;line-height:1;cursor:pointer}
+.ivu-x:hover{color:var(--ink);border-color:var(--line-2)}
+.ivu-st{display:flex;height:38px;border-radius:10px;overflow:hidden;gap:3px;margin-bottom:16px}
+.ivu-st i{display:flex;align-items:center;justify-content:center;min-width:0;transform-origin:left;animation:growx .6s cubic-bezier(.2,.7,.2,1) both}
+.ivu-st span{font:650 .78rem var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.ivu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.ivu-t{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;border-top:3px solid var(--c)}
+.ivu-t span{display:flex;align-items:center;gap:7px;font:500 .8rem var(--font);color:var(--ink)}
+.ivu-t span i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.ivu-t small{color:var(--muted);font-size:.72rem}
+.ivu-t b{font:650 1.35rem/1.2 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.ivu-t em{font-style:normal;font-size:.74rem;color:var(--muted)}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .ivs{display:grid;gap:14px;margin-top:8px}
 .ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
@@ -2103,10 +2122,26 @@ const IvPage = {
           <select v-model="sel" aria-label="Mês do desligamento"><option value="">{{ periodo }}</option>
             <option v-for="m in meses" :key="m.k" :value="m.k">{{ m.t }}</option></select></label></div>
       <section class="cobk" aria-label="Resumo do IV Colaborador">
-        <article v-for="c in cards" :key="c.k" class="cobk-c">
+        <article v-for="c in cards" :key="c.k" class="cobk-c" :class="{'ivu-on': c.k === 'm8' && abreUf, 'ivu-btn': c.k === 'm8'}"
+          v-bind="c.k === 'm8' ? {role: 'button', tabindex: 0, 'aria-expanded': abreUf, title: 'Ver a média por UF'} : {}"
+          @click="c.k === 'm8' && (abreUf = !abreUf)" @keydown.enter.space.prevent="c.k === 'm8' && (abreUf = !abreUf)">
           <span class="cobk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" v-html="c.i"></svg></span>
           <div class="cobk-v" v-count="c.v"></div><div class="cobk-l">{{ c.l }}</div>
           <div v-if="c.p != null" class="cobk-bar"><i :style="{width: c.p * 100 + '%'}"></i></div></article>
+      </section>
+      <section v-if="abreUf" class="card2 ivu" aria-label="Média por UF">
+        <header class="c2-h"><div class="c2-t"><b>Média por UF · {{ brl.format(tot.p ? tot.v / tot.p : 0) }}</b>
+          <span class="c2-k">Valor pendente do Estado ÷ {{ tot.p }} colaboradores com pendência</span></div>
+          <button type="button" class="ivu-x" aria-label="Fechar" @click="abreUf = false">×</button></header>
+        <div class="iv-b">
+          <div class="ivu-st" role="img" :aria-label="ufMedia.map(u => u.k + ': ' + brl.format(u.m8)).join('; ')">
+            <i v-for="u in ufMedia.filter(x => x.m8 > 0)" :key="u.k" :style="{flex: u.m8, background: u.c}"><span>{{ u.k }} · {{ brl.format(u.m8) }}</span></i></div>
+          <div class="ivu-g">
+            <div v-for="u in ufMedia" :key="u.k" class="ivu-t" :style="{'--c': u.c}">
+              <span><i></i>{{ u.t }} <small>{{ u.k }}</small></span>
+              <b>{{ brl.format(u.m8) }}</b>
+              <em>{{ pct.format(u.share) }} da média</em></div></div>
+        </div>
       </section>
         <section class="card2" aria-label="Valores pendentes por região">
           <header class="c2-h"><div class="c2-t"><b>Valores pendentes por região</b><span class="c2-k">Média por colaborador com pendência em cada Estado · valor pendente do Estado ÷ pendentes do Estado</span></div></header>
@@ -2211,8 +2246,11 @@ const IvPage = {
       return porUf.value.map(u => { const [p, v] = pp[u.k] || [0, 0]; return {...u, p, vp: v, m: p ? v / p : 0, c: UF_COR[u.k] || "#64748B"}; })
         .sort((a, b) => (UF_ORD.indexOf(a.k) + 1 || 99) - (UF_ORD.indexOf(b.k) + 1 || 99)); });
     const maxUf = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.m)) * 1.05);
+    const abreUf = ref(false);
+    const ufMedia = computed(() => { const m = tot.value.p ? tot.value.v / tot.value.p : 0;
+      return colUf.value.map(u => { const m8 = tot.value.p ? u.v / tot.value.p : 0; return {...u, m8, share: m ? m8 / m : 0}; }); });
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
