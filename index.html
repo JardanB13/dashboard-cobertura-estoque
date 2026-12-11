@@ -647,6 +647,12 @@ button,select,input{font:inherit;color:inherit}
 .ivs-h{display:grid;gap:4px;padding:4px 2px 0;border-top:1px solid var(--line);padding-top:22px}
 .ivs-h h2{margin:0;font:700 1.35rem/1.2 var(--font);letter-spacing:-.02em;color:var(--ink)}
 .ivs-h span{font:500 .8rem var(--font);color:var(--muted)}
+.ivs-t{display:inline-flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-align:left}
+.ivs-c{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);transition:transform .2s,border-color .15s}
+.ivs-c svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ivs-c.on{transform:rotate(180deg)}
+.ivs-t:hover .ivs-c{border-color:var(--accent-line)}
+.ivs-t:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 .ivs-ch .c2-t b{font-size:1.08rem}
 .ivx .ivx-hero b{font-size:2rem}
 .ivx .ivx-leg div{padding:10px 0;border-top:1px solid var(--line)}
@@ -2160,8 +2166,9 @@ const IvPage = {
         </div>
       </section>
       <section class="ivs" aria-label="Inventários">
-        <header class="ivs-h"><h2>Inventários</h2><span>Itens declarados com o técnico e inventários feitos na Zaaz</span></header>
-        <div class="ivx">
+        <header class="ivs-h"><button type="button" class="ivs-t" :aria-expanded="abreInv" aria-controls="ivs-corpo" @click="abreInv = !abreInv">
+          <h2>Inventários</h2><span class="ivs-c" :class="{on: abreInv}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></header>
+        <div v-show="abreInv" id="ivs-corpo" class="ivx">
           <article class="card2">
             <header class="c2-h ivs-ch"><div class="c2-t"><b>Inventários declarados por técnico</b><span class="c2-k">Norte, Sul e Sudeste</span></div></header>
             <div class="ivx-b">
@@ -2226,6 +2233,7 @@ const IvPage = {
     const mediaUf = computed(() => nUf.value ? tot.value.v / nUf.value : 0);
     const maxUf = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.m), abreUf.value ? mediaUf.value : 0) * 1.05);
     const abreUf = ref(false);
+    const abreInv = ref(false);
     const ufMedia = computed(() => colUf.value.map(u => ({...u, share: tot.value.v ? u.v / tot.value.v : 0})));
     const ufMax = computed(() => Math.max(1e-9, ...colUf.value.map(u => u.v), nUf.value ? tot.value.v / nUf.value : 0));
     const fechaUf = e => { if (abreUf.value && !e.target.closest(".ivu-btn")) abreUf.value = false; };
@@ -2234,7 +2242,7 @@ const IvPage = {
     onMounted(() => { document.addEventListener("click", fechaUf); document.addEventListener("keydown", escUf); });
     onBeforeUnmount(() => { document.removeEventListener("click", fechaUf); document.removeEventListener("keydown", escUf); });
     const nf2 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia, nUf, ufMax, mediaUf};
+    return {temDados: !!IV, titulo: IV_TITULO, meses, sel, tot, cards, linha, rosca, niveis, periodo, brl, pct, nf0, nf2, porUf8, maxM8, colUf, maxUf, abreUf, ufMedia, nUf, ufMax, mediaUf, abreInv};
   },
 };
 const IV_PERIODO = IV ? (() => { const m = IV.meses, a = m[0], b = m[m.length - 1];
